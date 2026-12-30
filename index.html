@@ -1,0 +1,949 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>鱼师傅打饭口</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%90%9F%3C/text%3E%3C/svg%3E">
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script>
+tailwind.config = {
+  theme: { extend: {
+    colors: { paper:'#FBF1E1', ink:'#2E211B', muted:'#8B6F5A', amberbrand:'#D9603B',
+              amberlight:'#FBE3D3', borderwarm:'#E4CDAE', aquadeep:'#9A3D22', aquamist:'#FDF3E2' },
+    fontFamily: {
+      serif: ['"Noto Serif SC"','"Songti SC"','"STSong"','Georgia','serif'],
+      sans: ['"PingFang SC"','"Noto Sans SC"','"Microsoft YaHei"','system-ui','sans-serif']
+    },
+    boxShadow: {
+      aqua: '4px 5px 0 rgba(46,33,27,.85)',
+      'aqua-lg': '7px 8px 0 rgba(46,33,27,.9)'
+    }
+  }}
+}
+</script>
+<style>
+/* ===== INS_THEME_V1_20261230 · 多色 ins 小餐馆 ===== */
+:root{
+  --cream:#FBF1E1;--paper:#FFFBF4;--ink:#2E211B;--ink-soft:#5B4538;--muted:#8B6F5A;
+  --tomato:#D9603B;--tomato-deep:#B4492A;--butter:#EAB64D;--butter-soft:#FDEFD2;
+  --sage:#6F8F5E;--sage-soft:#E6EEDB;--rose:#E39A9A;--rose-soft:#FAE3DF;
+  --teal:#2F7F78;--teal-soft:#DCEFEA;--cocoa:#6B4A3A;--line:#E4CDAE;--hard:#2E211B;
+}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+body{
+  background-color:var(--cream)!important;color:var(--ink);
+  font-family:"PingFang SC","Noto Sans SC","Microsoft YaHei",system-ui,sans-serif;
+  background-image:
+    radial-gradient(ellipse 55% 40% at 8% 2%,rgba(234,182,77,.36) 0%,transparent 62%),
+    radial-gradient(ellipse 46% 36% at 95% 8%,rgba(227,154,154,.32) 0%,transparent 62%),
+    radial-gradient(ellipse 58% 44% at 46% 102%,rgba(111,143,94,.26) 0%,transparent 66%),
+    radial-gradient(rgba(46,33,27,.075) 1px,transparent 1.25px);
+  background-size:auto,auto,auto,22px 22px;background-attachment:fixed;
+  overflow-x:hidden;-webkit-tap-highlight-color:transparent;
+}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.055;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E")}
+header,main{position:relative;z-index:1}
+::selection{background:rgba(217,96,59,.25);color:var(--ink)}
+
+/* —— 图案带 —— */
+.ins-awning{height:10px;background:repeating-linear-gradient(90deg,#D9603B 0 20px,#FBF1E1 20px 40px,#EAB64D 40px 60px,#FBF1E1 60px 80px,#6F8F5E 80px 100px,#FBF1E1 100px 120px,#2F7F78 120px 140px,#FBF1E1 140px 160px)}
+.ins-awning-thin{height:5px;background:repeating-linear-gradient(90deg,#D9603B 0 16px,#FBF1E1 16px 32px,#EAB64D 32px 48px,#FBF1E1 48px 64px,#6F8F5E 64px 80px,#FBF1E1 80px 96px,#2F7F78 96px 112px,#FBF1E1 112px 128px)}
+
+/* —— 顶部栏 —— */
+.ins-header{background:rgba(251,241,225,.9);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.ins-header::after{content:"";display:block;height:5px;background:repeating-linear-gradient(90deg,#D9603B 0 16px,#FBF1E1 16px 32px,#EAB64D 32px 48px,#FBF1E1 48px 64px,#6F8F5E 64px 80px,#FBF1E1 80px 96px,#2F7F78 96px 112px,#FBF1E1 112px 128px)}
+.ins-logo{width:40px;height:40px;border-radius:14px;background:var(--tomato);border:2px solid var(--ink);
+  box-shadow:2.5px 2.5px 0 var(--ink);display:flex;align-items:center;justify-content:center;
+  color:#FFF6E9;font-family:Georgia,"Songti SC","STSong",serif;font-weight:700;font-size:21px;transform:rotate(-4deg);flex:none}
+#toast-container{top:auto!important;bottom:20px!important;left:0!important;right:0!important;align-items:center!important}
+#top-announcement-bar{background-color:#D9603B!important;color:#FFF8ED!important;border-bottom:2px solid var(--ink);
+  background-image:repeating-linear-gradient(-45deg,rgba(255,248,237,.09) 0 10px,transparent 10px 20px)!important}
+#top-announcement-bar .bg-white\/15{background:rgba(46,33,27,.3)!important;border-radius:999px;padding:1px 8px}
+
+/* —— 卡片（纸感 + 硬阴影贴纸） —— */
+.water-glass{background:var(--paper)!important;border:2px solid var(--ink)!important;box-shadow:4px 5px 0 rgba(46,33,27,.88)!important}
+.ins-login-card{box-shadow:7px 8px 0 rgba(46,33,27,.9)!important;border-radius:28px!important}
+.jp-vertical-text{writing-mode:vertical-rl;text-orientation:upright;letter-spacing:.34em}
+.jp-hanko{display:inline-flex;align-items:center;justify-content:center;border:2px solid var(--ink);color:var(--ink);
+  background:var(--butter);border-radius:12px;font-family:Georgia,"Songti SC","STSong",serif;letter-spacing:.08em;
+  box-shadow:3px 3px 0 var(--ink);transform:rotate(-3deg)}
+
+/* —— 登录页主视觉 —— */
+.ins-hero{background:linear-gradient(155deg,#E06A41 0%,#CC5230 46%,#8E3A22 100%);color:#FFF6E9;position:relative;overflow:hidden;isolation:isolate}
+.ins-hero::before{content:"";position:absolute;inset:0;z-index:-1;
+  background-image:radial-gradient(rgba(255,246,233,.2) 1.4px,transparent 1.6px);background-size:18px 18px}
+.ins-hero::after{content:"";position:absolute;left:-46px;bottom:-84px;width:230px;height:230px;border-radius:50%;
+  border:28px solid rgba(255,246,233,.1);z-index:-1}
+.ins-hero-sun{position:absolute;right:-76px;top:-76px;width:260px;height:260px;border-radius:50%;z-index:-1;
+  background:repeating-conic-gradient(from 0deg,rgba(255,225,170,.32) 0deg 10deg,transparent 10deg 22deg);
+  opacity:.75;animation:spinSlow 46s linear infinite}
+.ins-hero-strip{position:absolute;left:0;right:0;bottom:0;height:14px;
+  background:repeating-linear-gradient(90deg,#FBF1E1 0 14px,#EAB64D 14px 28px,#FBF1E1 28px 42px,#D9603B 42px 56px)}
+.ins-badge-lite{display:inline-flex;align-items:center;gap:6px;padding:4px 11px;border-radius:999px;
+  background:rgba(255,246,233,.16);border:1px solid rgba(255,246,233,.5);color:#FFEFD9;font-size:10.5px;
+  letter-spacing:.12em;text-transform:uppercase;backdrop-filter:blur(4px)}
+.ins-hero-fish{position:absolute;right:8px;bottom:20px;width:122px;height:auto;z-index:0;pointer-events:none;
+  filter:drop-shadow(0 10px 14px rgba(70,20,5,.28));animation:fishBob 5.2s ease-in-out infinite}
+.ins-hero-chip{display:inline-flex;align-items:center;padding:2px 9px;border-radius:999px;background:rgba(255,246,233,.16);
+  border:1px solid rgba(255,246,233,.28);font-family:ui-monospace,Menlo,monospace;font-size:10.5px;color:#FFF1DE}
+@media(min-width:640px){.ins-hero-fish{width:172px;right:14px;bottom:64px}}
+@media(min-width:1024px){.ins-hero-fish{width:186px;right:4px;bottom:102px}}
+@media(min-width:641px){#login-view{margin-top:clamp(8px,3.5vh,36px)}}
+
+/* —— 表单控件 —— */
+.inp{width:100%;min-height:44px;padding:10px 14px;border:1.5px solid #D9BE9D;border-radius:14px;background:#FFFDF8;
+  font-size:14px;color:var(--ink);outline:none;transition:border-color .15s,box-shadow .15s,background .15s}
+.inp::placeholder{color:#B49C86}
+.inp:focus{border-color:var(--tomato);box-shadow:0 0 0 4px rgba(217,96,59,.16);background:#fff}
+input[type="checkbox"]{accent-color:var(--tomato)}
+@media(max-width:640px){.inp{font-size:16px}}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:8px 16px;border-radius:999px;
+  font-size:13px;font-weight:700;border:1.5px solid var(--ink);cursor:pointer;line-height:1.2;text-decoration:none;
+  box-shadow:2.5px 3px 0 var(--ink);transition:transform .12s ease,box-shadow .12s ease,background .15s ease}
+.btn:hover:not(:disabled){transform:translate(-1px,-1px);box-shadow:3.5px 4px 0 var(--ink)}
+.btn:active:not(:disabled){transform:translate(2px,2px);box-shadow:0 0 0 var(--ink)}
+.btn:disabled{opacity:.5;cursor:not-allowed;box-shadow:2px 2px 0 rgba(46,33,27,.5)}
+.btn-primary{background:var(--tomato);color:#FFF8ED}
+.btn-primary:hover:not(:disabled){background:#E26A43}
+.btn-soft{background:var(--butter-soft);color:var(--ink)}
+.btn-soft:hover:not(:disabled){background:#FCE5B4}
+.btn-ghost{background:var(--paper);color:var(--ink-soft)}
+.btn-ghost:hover:not(:disabled){background:#FFF3E0}
+.btn-danger{background:var(--rose-soft);color:#A33127}
+.btn-danger:hover:not(:disabled){background:#F6CFC9}
+.tag{display:inline-flex;align-items:center;gap:4px;padding:4px 11px;border-radius:999px;font-size:11.5px;font-weight:600;
+  border:1.25px solid var(--ink);background:var(--paper);color:var(--ink-soft);box-shadow:1.5px 2px 0 rgba(46,33,27,.75);line-height:1.35}
+button.tag{transition:transform .12s ease,box-shadow .12s ease}
+button.tag:hover{transform:translate(-1px,-1px);box-shadow:2.5px 3px 0 rgba(46,33,27,.8)}
+
+/* —— 出餐进度板 —— */
+.ins-board{border-radius:24px!important;padding:18px 16px;position:relative;overflow:hidden}
+.ins-board-done{background-color:var(--sage-soft)!important;
+  background-image:linear-gradient(45deg,rgba(111,143,94,.11) 25%,transparent 25%,transparent 75%,rgba(111,143,94,.11) 75%),linear-gradient(45deg,rgba(111,143,94,.11) 25%,transparent 25%,transparent 75%,rgba(111,143,94,.11) 75%)!important;
+  background-size:20px 20px!important;background-position:0 0,10px 10px!important}
+.ins-board-todo{background-color:var(--butter-soft)!important;
+  background-image:radial-gradient(rgba(217,96,59,.17) 2px,transparent 2.4px)!important;background-size:16px 16px!important}
+
+/* —— 今日书目容器 —— */
+.ins-menu-wrap{position:relative;padding-top:32px!important;overflow:hidden}
+.ins-kicker{display:inline-flex;align-items:center;gap:7px;padding:5px 12px;border-radius:999px;background:var(--paper);
+  border:1.5px solid var(--ink);box-shadow:2px 2px 0 var(--ink);font-size:10.5px;font-weight:700;letter-spacing:.1em;color:var(--tomato);text-transform:uppercase}
+.ins-deco-dots{position:absolute;right:-20px;bottom:-24px;width:200px;height:200px;border-radius:50%;pointer-events:none;z-index:0;
+  background-image:radial-gradient(rgba(217,96,59,.24) 2.3px,transparent 2.7px);background-size:16px 16px;
+  -webkit-mask-image:radial-gradient(circle,#000 52%,transparent 74%);mask-image:radial-gradient(circle,#000 52%,transparent 74%)}
+
+/* —— 书卡与书封 —— */
+.book-card{background:var(--paper)!important;border:2px solid var(--ink)!important;border-radius:20px!important;
+  box-shadow:4px 5px 0 rgba(46,33,27,.86);transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease}
+.book-card:hover{transform:translate(-2px,-3px) rotate(-.35deg);box-shadow:6px 8px 0 rgba(46,33,27,.9);border-color:var(--tomato)!important}
+.book-cover{position:relative;overflow:hidden;border:1.5px solid var(--ink);box-shadow:-5px 6px 0 rgba(46,33,27,.82);
+  transition:transform .38s cubic-bezier(.22,1,.36,1),box-shadow .38s ease}
+.book-cover::before{content:"";position:absolute;inset:0;pointer-events:none;
+  background-image:radial-gradient(rgba(255,255,255,.24) 1.2px,transparent 1.45px);background-size:10px 10px}
+.book-cover::after{content:"";position:absolute;left:5px;top:0;bottom:0;width:1.5px;background:rgba(255,255,255,.42);pointer-events:none}
+@media(hover:hover){.book-card:hover .book-cover{transform:translateY(-3px) rotate(1.8deg);box-shadow:-7px 9px 0 rgba(46,33,27,.82)}}
+
+/* —— 四档设备版本配色 —— */
+.ed-general{background:#D6ECE8!important;color:#1F5E59!important;border:1px solid rgba(31,94,89,.28)!important}
+.ed-kindle{background:#FCE9C2!important;color:#7A4A0A!important;border:1px solid rgba(122,74,10,.22)!important}
+.ed-kobo{background:#E4EDDA!important;color:#456136!important;border:1px solid rgba(69,97,54,.24)!important}
+.ed-duokan{background:#F9DFDC!important;color:#8C3A38!important;border:1px solid rgba(140,58,56,.24)!important}
+.ins-format-card{position:relative;border-radius:18px;border:1.75px solid var(--ink);padding:14px;background:var(--paper);
+  box-shadow:3px 4px 0 rgba(46,33,27,.82);overflow:hidden}
+.ins-format-card::before{content:"";display:block;height:9px;margin:-14px -14px 12px;border-bottom:1.5px solid var(--ink)}
+.ins-format-card[data-ed="general"]::before{background:repeating-linear-gradient(90deg,#8CC5BD 0 12px,#FFF9EE 12px 24px)}
+.ins-format-card[data-ed="kindle"]::before{background:repeating-linear-gradient(90deg,#EAB64D 0 12px,#FFF9EE 12px 24px)}
+.ins-format-card[data-ed="kobo"]::before{background-color:#EDF3E3;background-image:radial-gradient(#9DB98A 1.7px,transparent 2px);background-size:9px 9px}
+.ins-format-card[data-ed="duokan"]::before{background:repeating-linear-gradient(45deg,#E7A6A6 0 8px,#FBE6E2 8px 16px)}
+
+/* —— 后台 —— */
+.ins-admin-head{position:relative;border-radius:24px;border:2px solid var(--ink);background:#33231C!important;color:#FFF3E2;
+  padding:22px 20px 34px;box-shadow:5px 6px 0 rgba(46,33,27,.9);overflow:hidden}
+.ins-admin-head::before{content:"";position:absolute;inset:0;pointer-events:none;
+  background-image:repeating-linear-gradient(-45deg,rgba(255,243,226,.055) 0 12px,transparent 12px 24px)}
+.ins-admin-head::after{content:"";position:absolute;left:0;right:0;bottom:0;height:10px;
+  background:repeating-linear-gradient(90deg,#D9603B 0 20px,#FBF1E1 20px 40px,#EAB64D 40px 60px,#FBF1E1 60px 80px,#6F8F5E 80px 100px,#FBF1E1 100px 120px,#2F7F78 120px 140px,#FBF1E1 140px 160px)}
+.ins-admin-head .btn{box-shadow:2px 2px 0 rgba(0,0,0,.45)}
+#admin-view .ins-admin-head .btn-soft{background:#FBE7C2;color:var(--ink)}
+#admin-view .ins-admin-head .btn-danger{background:#F6C9C2;color:#7E2A1F;border-color:var(--ink)}
+
+/* —— 弹窗 / 轻提示 —— */
+.ins-modal-overlay{position:fixed;inset:0;z-index:40;display:flex;align-items:flex-end;justify-content:center;
+  background:rgba(46,33,27,.5);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px)}
+.ins-modal{position:relative;width:100%;max-width:42rem;max-height:92vh;overflow-y:auto;background:var(--paper);
+  border:2px solid var(--ink);border-bottom:0;border-radius:26px 26px 0 0;box-shadow:0 -8px 30px rgba(46,33,27,.28);animation:sheetUp .28s cubic-bezier(.22,1,.36,1) both}
+@media(min-width:640px){.ins-modal-overlay{align-items:center;padding:18px}
+  .ins-modal{border-bottom:2px solid var(--ink);border-radius:26px;box-shadow:7px 8px 0 rgba(46,33,27,.9),0 30px 60px -30px rgba(0,0,0,.45);animation:fadeIn .24s ease both}}
+.ins-modal-head{position:sticky;top:0;z-index:10;padding:16px 18px;border-bottom:2px dashed var(--line);display:flex;align-items:flex-start;justify-content:space-between;gap:12px;
+  background-color:#FFF3DF;background-image:linear-gradient(45deg,rgba(234,182,77,.15) 25%,transparent 25%,transparent 75%,rgba(234,182,77,.15) 75%),linear-gradient(45deg,rgba(234,182,77,.15) 25%,transparent 25%,transparent 75%,rgba(234,182,77,.15) 75%);background-size:14px 14px;background-position:0 0,7px 7px}
+.ins-x{width:32px;height:32px;flex:none;border-radius:50%;border:1.5px solid var(--ink);background:var(--paper);color:var(--ink);
+  font-size:12px;font-weight:700;box-shadow:2px 2px 0 var(--ink);cursor:pointer;transition:transform .12s ease}
+.ins-x:hover{transform:translate(-1px,-1px)}
+.ins-toast{pointer-events:auto;max-width:290px;padding:10px 14px;border-radius:14px;font-size:12.5px;font-weight:600;
+  border:1.5px solid var(--ink);box-shadow:3px 3px 0 rgba(46,33,27,.85);background:var(--paper);color:var(--ink);animation:fadeIn .25s ease both}
+.ins-toast.is-ok{background:#E6EEDB;color:#3F5A32}
+.ins-toast.is-error{background:#FADFDA;color:#7E2A1F}
+.ins-toast.is-info{background:#DCEFEA;color:#1F5E59}
+
+/* —— Tailwind 显式色类映射到新调色盘 —— */
+body .bg-white{background-color:#FFFDF8!important}
+body .bg-white\/85,body .bg-white\/80,body .bg-white\/75{background-color:rgba(255,251,244,.9)!important}
+body .bg-sky-50,body .bg-sky-100{background-color:var(--teal-soft)!important}
+body .text-sky-700,body .text-sky-800{color:#1F5E59!important}
+body .bg-amber-50,body .bg-amber-100{background-color:var(--butter-soft)!important}
+body .text-amber-700,body .text-amber-800,body .text-amber-900{color:#7A4A0A!important}
+body .border-amber-200{border-color:#EBCB96!important}
+body .bg-emerald-50,body .bg-emerald-100{background-color:var(--sage-soft)!important}
+body .text-emerald-700,body .text-emerald-800,body .text-emerald-900{color:#3F5A32!important}
+body .border-emerald-200,body .border-emerald-200\/90,body .border-emerald-200\/70{border-color:#B9CBA8!important}
+body .bg-teal-100{background-color:#D9EDE3!important}
+body .text-teal-800{color:#2C5B4E!important}
+body .bg-indigo-100{background-color:#E8E1F2!important}
+body .text-indigo-800{color:#4C3A6B!important}
+body .bg-rose-50,body .bg-rose-100{background-color:var(--rose-soft)!important}
+body .text-rose-600,body .text-rose-700,body .text-rose-800{color:#9B342B!important}
+body .border-rose-200{border-color:#E7B3AD!important}
+body .text-cyan-300{color:#F6C56B!important}
+
+/* —— 滚动条 / 动画 —— */
+.scroll-thin::-webkit-scrollbar{width:6px;height:6px}.scroll-thin::-webkit-scrollbar-thumb{background:#DCBFA0;border-radius:99px}
+@keyframes fadeIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+@keyframes sheetUp{from{opacity:0;transform:translateY(28px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fishBob{0%,100%{transform:translateY(0) rotate(-1.5deg)}50%{transform:translateY(-7px) rotate(2deg)}}
+@keyframes spinSlow{to{transform:rotate(360deg)}}
+.animate-fade-in{animation:fadeIn .34s cubic-bezier(.22,1,.36,1) both}
+
+/* —— 三端细调 —— */
+@media(max-width:640px){
+  .water-glass{box-shadow:3px 4px 0 rgba(46,33,27,.86)!important}
+  .ins-header .btn{padding:7px 11px;font-size:12px;min-height:34px;box-shadow:2px 2px 0 var(--ink)}
+  #hdr-title{font-size:15px}
+  .ins-board{padding:15px 13px}
+  .btn{min-height:40px;padding:8px 14px}
+}
+@media(min-width:641px) and (max-width:1023px){
+  .ins-hero{min-height:230px}
+}
+@media(max-width:640px){
+  .ins-admin-actions{flex-wrap:nowrap!important;overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:3px;max-width:100%;scrollbar-width:none}
+  .ins-admin-actions::-webkit-scrollbar{display:none}
+  .ins-admin-actions .btn{flex:none}
+  #toast-container{bottom:14px!important}
+}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body class="font-sans min-h-screen">
+<div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+<div id="top-announcement-bar" class="hidden bg-aquadeep text-white text-xs"></div>
+
+<header class="ins-header sticky top-0 z-30">
+  <div class="max-w-6xl mx-auto px-4 sm:px-6 py-2.5 flex items-center justify-between gap-2">
+    <div class="flex items-center gap-2.5 cursor-pointer min-w-0" onclick="goHome()">
+      <div class="ins-logo" aria-hidden="true">鱼</div>
+      <div class="min-w-0">
+        <div id="hdr-title" class="font-serif font-bold text-ink text-base sm:text-lg tracking-wider truncate">鱼师傅打饭口</div>
+        <div id="hdr-sub" class="text-[10px] sm:text-[11px] text-muted tracking-wide truncate">鱼香書房 · 一頁一会</div>
+      </div>
+    </div>
+    <div id="user-nav-panel" class="flex items-center gap-1.5 sm:gap-2 shrink-0"></div>
+  </div>
+</header>
+
+<main class="max-w-6xl mx-auto px-4 sm:px-6 pb-16">
+<!-- ============ LOGIN VIEW ============ -->
+<section id="login-view" class="max-w-md md:max-w-2xl lg:max-w-5xl mx-auto animate-fade-in">
+  <div class="water-glass ins-login-card overflow-hidden grid grid-cols-1 lg:grid-cols-12">
+    <div class="ins-hero lg:col-span-5 relative overflow-hidden px-6 pt-6 pb-16 sm:px-8 sm:pt-8 sm:pb-20 lg:p-9 lg:pb-24 flex flex-col justify-between">
+      <div class="ins-hero-sun" aria-hidden="true"></div>
+      <div class="relative z-10">
+        <span class="ins-badge-lite"><span class="w-1.5 h-1.5 rounded-full bg-[#FFE08A]"></span>YUSHIFU BISTRO · 鱼师傅打饭口</span>
+        <h2 id="login-slogan" class="font-serif font-bold tracking-wider mt-4 sm:mt-6 leading-snug text-[26px] sm:text-3xl lg:text-[34px] max-w-[62%] sm:max-w-none">静水深流<br>慢火出餐</h2>
+        <p id="login-welcome" class="hidden sm:block text-[11.5px] sm:text-xs text-[#FFE9D2]/92 mt-3.5 leading-relaxed max-w-[34ch]"></p>
+      </div>
+      <svg class="ins-hero-fish" viewBox="0 0 220 190" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <path d="M152 78 C166 64 178 56 190 50 C186 62 185 72 187 84 C185 94 184 102 186 110 C172 106 162 98 152 91 Z" fill="#F7C35C" stroke="#2E211B" stroke-width="4" stroke-linejoin="round"/>
+  <ellipse cx="106" cy="82" rx="58" ry="37" fill="#F7C35C" stroke="#2E211B" stroke-width="4"/>
+  <path d="M58 97 Q106 119 154 97" stroke="#FFE8BF" stroke-width="9" stroke-linecap="round"/>
+  <path d="M94 63 Q101 82 94 100" stroke="#2E211B" stroke-width="3.2" stroke-linecap="round" opacity=".55"/>
+  <circle cx="86" cy="93" r="7" fill="#E8806A" opacity=".5"/>
+  <path d="M62 88 Q69 95 79 88" stroke="#2E211B" stroke-width="3.4" stroke-linecap="round"/>
+  <path d="M76 48 C71 31 88 24 99 33 C103 18 128 18 132 35 C147 29 159 42 150 54 L145 62 H81 Z" fill="#FFF8EC" stroke="#2E211B" stroke-width="4" stroke-linejoin="round"/>
+  <rect x="81" y="57" width="64" height="12" rx="4" fill="#FFF8EC" stroke="#2E211B" stroke-width="4"/>
+  <path d="M88 64 H138" stroke="#EAB64D" stroke-width="3" stroke-linecap="round"/>
+  <path d="M34 30 l3.4 8.6 8.6 3.4 -8.6 3.4 -3.4 8.6 -3.4 -8.6 -8.6 -3.4 8.6 -3.4 z" fill="#FFE9C4"/>
+  <path d="M190 26 l2.2 5.4 5.4 2.2 -5.4 2.2 -2.2 5.4 -2.2 -5.4 -5.4 -2.2 5.4 -2.2 z" fill="#FFE9C4" opacity=".85"/>
+  <rect x="88" y="168" width="44" height="14" rx="6" fill="#EAB64D" stroke="#2E211B" stroke-width="4"/>
+  <path d="M26 112 H194 C190 152 158 176 110 176 C62 176 30 152 26 112 Z" fill="#FFF4E2" stroke="#2E211B" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M42 133 Q110 150 178 133" stroke="#D9603B" stroke-width="5" stroke-linecap="round"/>
+  <circle cx="82" cy="152" r="3.2" fill="#D9603B" opacity=".75"/>
+  <circle cx="110" cy="157" r="3.2" fill="#EAB64D"/>
+  <circle cx="138" cy="152" r="3.2" fill="#6F8F5E" opacity=".8"/>
+</svg>
+      <div class="relative z-10 mt-4 sm:mt-6 pt-4 border-t border-dashed border-[#FFF3E2]/35 ">
+        <div class="hidden sm:flex flex-wrap gap-1.5">
+          <span class="ins-hero-chip">Kindle</span><span class="ins-hero-chip">Reeden</span>
+        </div>
+      </div>
+      <div class="ins-hero-strip" aria-hidden="true"></div>
+    </div>
+    <div class="lg:col-span-7 bg-[#FFFBF4] px-5 py-7 sm:p-9 lg:p-10 flex flex-col justify-center">
+      <div id="first-setup-banner" class="hidden mb-5 p-3.5 rounded-2xl bg-[#E6EEDB] border-[1.5px] border-[#9DB98A] text-xs text-[#3F5A32] font-medium">🎉 首次到店，设置个人登录密码后即可开饭。</div>
+      <div class="flex flex-wrap items-center gap-2 mb-2.5"><span class="tag">🐟 仅限授权食客</span><span id="wl-status-tag" class="tag">🐟 食堂账号通用</span></div>
+      <h3 class="font-serif font-bold text-[26px] sm:text-3xl text-ink tracking-wide leading-tight">入店核验</h3>
+      <p class="text-xs text-muted mt-2 mb-6">与 fish小食堂 共用同一账号，输入 QQ 与个人密码即可进店，无需二次注册。</p>
+      <form id="login-form" class="space-y-4">
+        <div><label class="block text-xs font-bold text-ink mb-1.5 tracking-wide" for="login-qq">QQ 号码</label><input id="login-qq" class="inp font-mono text-base" placeholder="请输入白名单 QQ" autocomplete="username" required></div>
+        <div><label class="block text-xs font-bold text-ink mb-1.5 tracking-wide" for="login-pwd">登录密码</label><input id="login-pwd" type="password" class="inp" placeholder="与食堂相同的个人密码" autocomplete="current-password" required></div>
+        <div id="confirm-password-group" class="hidden"><label class="block text-xs font-bold text-ink mb-1.5 tracking-wide" for="login-pwd2">确认密码</label><input id="login-pwd2" type="password" class="inp" placeholder="再输入一次密码"></div>
+        <div class="flex items-center justify-between text-xs"><label class="flex items-center gap-2 text-muted cursor-pointer"><input type="checkbox" id="remember-chk" class="w-auto" checked>记住此账号</label><button type="button" onclick="openForgotModal()" class="text-amberbrand hover:underline font-semibold">邮箱验证码重置？</button></div>
+        <button id="login-btn" class="btn btn-primary w-full min-h-[48px] text-[15px]" type="submit">🍚 进店打饭</button>
+      </form>
+      <div class="mt-3 flex flex-wrap items-center gap-2">
+        <button type="button" onclick="openOtpLoginModal()" class="btn btn-soft text-[11px] px-3 py-1.5">📧 邮箱验证码登录</button>
+        <button type="button" onclick="openWhitelistApplyModal()" class="btn btn-soft text-[11px] px-3 py-1.5">📝 新成员白名单登记</button>
+        <span id="qq-hint-tag" class="text-[11px] text-muted"></span>
+      </div>
+      <div class="mt-6 pt-4 border-t-2 border-dashed border-[#E4CDAE] flex items-center justify-between gap-2 text-[11px] text-muted">
+        <span>鱼师傅打饭口 · 多版本 EPUB 分发</span><button type="button" onclick="openAdminLogin()" class="hover:text-amberbrand font-semibold">后厨止步 →</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ LIBRARY VIEW ============ -->
+<section id="library-view" class="hidden animate-fade-in space-y-5 sm:space-y-7">
+  <div id="library-top-banner-container" class="hidden"></div>
+  <div id="grass-cake-board" class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5">
+    <div class="water-glass ins-board ins-board-done">
+      <div class="flex items-center justify-between gap-2 pb-3 mb-3 border-b-2 border-dashed border-[#A9BE98]/80">
+        <div class="flex items-center gap-2.5">
+          <span class="w-9 h-9 rounded-2xl bg-[#6F8F5E] text-[#FFF8ED] flex items-center justify-center text-base border-2 border-ink shadow-[2px_2px_0_#2E211B] -rotate-3">🍚</span>
+          <div><h4 class="font-serif font-bold text-ink text-sm sm:text-base">已出餐 · 新鲜出锅</h4><p class="text-[11px] text-[#456136]">今日已完成制作的书单</p></div>
+        </div>
+        <span id="done-cakes-count" class="px-2.5 py-0.5 rounded-full text-[11px] font-mono font-bold bg-[#6F8F5E] text-[#FFF8ED] border-[1.5px] border-ink">0 份</span>
+      </div>
+      <div id="done-cakes-list" class="space-y-2 max-h-56 overflow-y-auto scroll-thin pr-1"></div>
+    </div>
+    <div class="water-glass ins-board ins-board-todo">
+      <div class="flex items-center justify-between gap-2 pb-3 mb-3 border-b-2 border-dashed border-[#E8C68E]/90">
+        <div class="flex items-center gap-2.5">
+          <span class="w-9 h-9 rounded-2xl bg-[#EAB64D] text-ink flex items-center justify-center text-base border-2 border-ink shadow-[2px_2px_0_#2E211B] rotate-2">🥣</span>
+          <div><h4 class="font-serif font-bold text-ink text-sm sm:text-base">备菜中 · 排期投喂</h4><p class="text-[11px] text-[#8A5A12]">鱼师傅正在灶台前赶制</p></div>
+        </div>
+        <span id="todo-cakes-count" class="px-2.5 py-0.5 rounded-full text-[11px] font-mono font-bold bg-[#EAB64D] text-ink border-[1.5px] border-ink">0 份</span>
+      </div>
+      <div id="todo-cakes-list" class="space-y-2 max-h-56 overflow-y-auto scroll-thin pr-1"></div>
+    </div>
+  </div>
+  <div class="water-glass ins-menu-wrap rounded-[26px] p-5 sm:p-7">
+    <div class="ins-awning absolute top-0 left-0 right-0" aria-hidden="true"></div>
+    <div class="ins-deco-dots" aria-hidden="true"></div>
+    <div class="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+      <div class="flex items-start gap-3.5">
+        <div class="hidden sm:flex jp-hanko w-10 h-14 text-[11px] font-bold leading-tight text-center shrink-0">鱼师傅<br>書房</div>
+        <div>
+          <div class="ins-kicker"><span>YU'S MENU</span><span>·</span><span>今日精选书目</span></div>
+          <h3 class="text-xl sm:text-2xl font-serif font-bold text-ink tracking-wider mt-2.5">今日精选书目</h3>
+          <p class="text-xs text-muted mt-1.5 leading-relaxed">点击书籍并输入提取密码，选择适合您阅读设备的优化 EPUB 版本领取</p>
+        </div>
+      </div>
+      <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+        <button class="btn btn-soft" onclick="openRecommendModal()">📝 推荐书籍 / 留言</button>
+      </div>
+    </div>
+    <div id="library-category-tabs" class="relative z-10 flex flex-wrap gap-2 mt-6"></div>
+    <div id="books-grid" class="relative z-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mt-5"></div>
+  </div>
+</section>
+
+<!-- ============ ADMIN VIEW ============ -->
+<section id="admin-view" class="hidden animate-fade-in space-y-6">
+  <div class="ins-admin-head">
+    <div class="relative z-10 flex flex-wrap items-center justify-between gap-3">
+      <div><div class="text-[11px] font-mono tracking-widest text-[#F6C56B]">YUSHIFU DEVELOPER CONSOLE · 后厨止步</div><h2 class="font-serif font-bold text-xl sm:text-2xl text-[#FFF6E9] mt-1">鱼师傅打饭口 · 后台管理中心</h2><p class="text-[11px] text-[#E9D3BC] mt-1">书籍与四档 EPUB、自定义下载名、密码提示、出餐进度、公告与白名单一站管理</p></div>
+      <div class="ins-admin-actions flex flex-wrap gap-2">
+        <button class="btn btn-soft" onclick="openWhitelistImport()">📥 批量导入 QQ 白名单</button>
+        <button class="btn btn-soft" onclick="openUniformQuota()">⚙ 统一修改次数/权限</button>
+        <button class="btn btn-soft" onclick="switchAdminTab('verifier')">🔍 防伪溯源校验</button>
+        <button class="btn btn-soft" onclick="refreshAll()">🔄 刷新数据</button>
+        <a class="btn btn-soft" href="/_f/admin/export.csv" onclick="return dlCsv(event)">📤 导出 CSV 台账</a>
+        <button class="btn btn-soft" onclick="goHome()">← 返回前台</button>
+        <button class="btn btn-danger" onclick="adminLogout()">🔒 锁定退出</button>
+      </div>
+    </div>
+  </div>
+  <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3" id="admin-stats"></div>
+  <div class="flex flex-wrap gap-2" id="admin-tabs"></div>
+  <div id="admin-panel" class="space-y-5"></div>
+</section>
+</main>
+
+<!-- ============ MODALS ============ -->
+<div id="modal-root"></div>
+
+<script>
+const EDITIONS={
+  general:{name:'通用版',badge:'EPUB 3.0 通用',desc:'适用于 Apple Books、微信读书、静读天下等通用阅读器',bg:'ed-general'},
+  kindle:{name:'Kindle 版',badge:'Kindle 优化',desc:'针对 Send to Kindle 与墨水屏优化边距与断行兼容性',bg:'ed-kindle'},
+  kobo:{name:'Kobo 版',badge:'Kobo / KePub',desc:'针对 Kobo 阅读器分页引擎与字体渲染深度调优',bg:'ed-kobo'},
+  duokan:{name:'多看版',badge:'多看阅读专版',desc:'针对多看阅读器首行缩进、字距与排版样式定制优化',bg:'ed-duokan'}
+};
+const EF=Object.keys(EDITIONS);
+const ST={token:'',adminToken:'',qq:'',meta:{},books:[],cats:[],cakes:{done:[],todo:[]},ann:[],banners:[],records:[],recs:[],users:{},wl:{},quotas:{},adminQuotas:{},adminBooks:[],adminCakes:[],adminCats:[],adminBanners:[],adminAnn:[],adminTab:'dashboard',filter:'',currentBook:null,quotasBook:{},annIdx:0};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmtSize=n=>n>1048576?(n/1048576).toFixed(1)+' MB':(n/1024||0).toFixed(0)+' KB';
+
+function toast(msg,type='ok'){
+  const el=document.createElement('div');
+  el.className='ins-toast '+(type==='error'?'is-error':type==='info'?'is-info':'is-ok');
+  el.textContent=(type==='error'?'⚠ ':'✓ ')+msg;
+  $('toast-container').appendChild(el);
+  setTimeout(()=>el.remove(),3800);
+}
+const SC=new URLSearchParams(location.search).get('sharecode')||'';
+// 参考 www.yangforevanonly.cn 运行模式：静态前端 + 独立 API 域
+// 留空=当前托管平台 /_f 前缀；独立 API 域时填 'https://api.你的域名/api'
+const API_BASE='https://api.fishsso.dpdns.org/api';
+function withSC(p){
+  if(/^https?:\/\//.test(p))return SC?(p+(p.includes('?')?'&':'?')+'sharecode='+encodeURIComponent(SC)):p;
+  if(API_BASE&&(p==='/api'||p.startsWith('/api/')))p=API_BASE+p.slice(4);
+  else if(p==='/api'||p.startsWith('/api/'))p='/_f'+p.slice(4);
+  return SC?(p+(p.includes('?')?'&':'?')+'sharecode='+encodeURIComponent(SC)):p;
+}
+async function api(path,opt={}){
+  if((opt.method||'GET')==='GET')path+=(path.includes('?')?'&':'?')+'_t='+Date.now();
+  const headers=Object.assign({},opt.headers||{});
+  const tok=opt.admin?ST.adminToken:ST.token;
+  if(tok){
+    headers['X-Ysf-Token']=tok;
+    headers['Authorization']='Bearer '+tok;
+    try{document.cookie='ysf_token='+encodeURIComponent(tok)+'; Path=/; SameSite=Lax';}catch(e){}
+  }
+  if(opt.json!==undefined){headers['Content-Type']='application/json';opt.body=JSON.stringify(opt.json);}
+  const r=await fetch(withSC(path),{method:opt.method||'GET',headers,body:opt.body});
+  let d={};try{d=await r.json()}catch(e){}
+  if(!r.ok){
+    if(r.status===401&&opt.admin){ST.adminToken='';sessionStorage.removeItem('ysf_admin');try{document.cookie='ysf_token=; Path=/; Max-Age=0';}catch(e){}}
+    throw new Error((d.error||('请求失败 '+r.status))+' ('+(opt.method||'GET')+' '+path+' '+r.status+')');
+  }
+  return d;
+}
+function modal(html){
+  $('modal-root').innerHTML='<div class="ins-modal-overlay" onclick="if(event.target===this)closeModal()"><div class="ins-modal">'+html+'</div></div>';
+}
+function closeModal(){$('modal-root').innerHTML='';}
+function mhead(title,sub){return '<div class="ins-modal-head"><div><h3 class="font-serif font-bold text-ink text-base sm:text-lg">'+title+'</h3>'+(sub?'<p class="text-[11px] text-muted mt-0.5">'+sub+'</p>':'')+'</div><button type="button" class="ins-x" aria-label="关闭" onclick="closeModal()">✕</button></div>';}
+function showView(v){['login','library','admin'].forEach(x=>$(x+'-view').classList.toggle('hidden',x!==v));}
+function goHome(){closeModal();if(ST.token)showView('library');else showView('login');}
+
+async function loadPublic(){
+  let m;try{m=await api('/api/site-meta');}catch(e){await new Promise(r=>setTimeout(r,400));m=await api('/api/site-meta');}
+  ST.meta=m;ST.cats=m.categories||[];
+  $('hdr-title').textContent=m.title;$('hdr-sub').textContent=m.subtitle;
+  $('login-welcome').textContent=m.welcome;
+  $('login-slogan').innerHTML=esc(m.slogan||'').replace('·','<br>');
+  $('wl-status-tag').textContent=m.whitelist_enabled?'🔒 白名单审核制':'🐟 食堂账号通用';
+  const [a,b,c]=await Promise.all([api('/api/announcements'),api('/api/banners'),api('/api/grass-cakes')]);
+  ST.ann=a.announcements||[];ST.banners=b.banners||[];ST.cakes=c;
+  renderAnnBar();renderBanners();renderCakes();
+  if(ST.token){const d=await api('/api/books');ST.books=d.books||[];renderBooks();}
+}
+function renderAnnBar(){
+  const bar=$('top-announcement-bar');
+  if(!ST.ann.length){bar.classList.add('hidden');return;}
+  bar.classList.remove('hidden');
+  const a=ST.ann[ST.annIdx%ST.ann.length];
+  bar.innerHTML='<div class="max-w-6xl mx-auto px-4 py-1.5 flex items-center gap-2 text-[11px]"><span class="px-2 py-0.5 rounded bg-white/15 font-mono shrink-0">'+esc(a.tag||'公告')+'</span><span class="truncate flex-1 cursor-pointer" onclick="annDetail(\''+a.id+'\')">'+esc(a.title)+(a.content?' · '+esc(a.content.slice(0,90)):'')+'</span><span class="font-mono opacity-70">'+(ST.annIdx%ST.ann.length+1)+'/'+ST.ann.length+'</span></div>';
+}
+function annDetail(id){const a=ST.ann.find(x=>x.id===id);if(!a)return;modal(mhead('📢 '+esc(a.tag||'公告'),esc(a.title))+'<div class="p-6 text-sm text-ink whitespace-pre-wrap leading-relaxed">'+esc(a.content||'')+'</div>');}
+function renderBanners(){
+  const box=$('library-top-banner-container');
+  const b=ST.banners.find(x=>x.enabled);
+  if(!b||!b.url){box.classList.add('hidden');return;}
+  box.classList.remove('hidden');
+  box.innerHTML='<div class="water-glass rounded-[1.5rem] border border-borderwarm overflow-hidden shadow-aqua">'+(b.link?'<a href="'+esc(b.link)+'" target="_blank" rel="noopener">':'<div>')+'<img src="'+esc(b.url)+'" alt="'+esc(b.title||'')+'" class="w-full max-h-72 object-cover">'+(b.link?'</a>':'</div>')+(b.title?'<div class="px-4 py-2 text-xs text-muted">'+esc(b.title)+'</div>':'')+'</div>';
+}
+function renderCakes(){
+  const one=x=>'<div class="flex items-start justify-between gap-2 px-3 py-2 rounded-xl bg-white/75 border border-borderwarm/70 text-xs"><div><div class="font-semibold text-ink">'+esc(x.title)+'</div>'+(x.note?'<div class="text-[11px] text-muted mt-0.5">'+esc(x.note)+'</div>':'')+'</div></div>';
+  $('done-cakes-count').textContent=ST.cakes.done.length+' 份';
+  $('todo-cakes-count').textContent=ST.cakes.todo.length+' 份';
+  $('done-cakes-list').innerHTML=ST.cakes.done.length?ST.cakes.done.map(one).join(''):'<div class="text-xs text-muted py-4 text-center">灶台暂歇，等鱼师傅出锅～</div>';
+  $('todo-cakes-list').innerHTML=ST.cakes.todo.length?ST.cakes.todo.map(one).join(''):'<div class="text-xs text-muted py-4 text-center">暂无排期，欢迎留言投喂～</div>';
+}
+function renderBooks(){
+  const tabs=$('library-category-tabs');
+  tabs.innerHTML='<button class="tag '+(ST.filter===''?'!bg-amberbrand !text-white !border-amberbrand':'')+'" onclick="setFilter(\'\')">全部书目</button>'+
+    ST.cats.map(c=>'<button class="tag '+(ST.filter===c.id?'!bg-amberbrand !text-white !border-amberbrand':'')+'" onclick="setFilter(\''+c.id+'\')">'+esc(c.name)+'</button>').join('');
+  const list=ST.books.filter(b=>!ST.filter||(b.categories||[]).includes(ST.filter));
+  $('books-grid').innerHTML=list.length?list.map(b=>{
+    const n=EF.filter(k=>b.editions&&b.editions[k]&&b.editions[k].ready).length;
+    return '<div class="book-card p-4 flex gap-4 cursor-pointer" onclick="openUnlock(\''+b.id+'\')">'+
+      '<div class="book-cover w-16 h-24 sm:w-20 sm:h-28 rounded-xl shrink-0 flex items-end p-2 text-white font-serif font-bold text-xs leading-tight" style="background:linear-gradient(150deg,'+esc(b.cover_color||'#D9603B')+',#2E211B)"><span class="relative z-10">'+esc(b.title.slice(0,10))+'</span></div>'+
+      '<div class="min-w-0 flex-1"><div class="flex items-start justify-between gap-2"><h4 class="font-serif font-bold text-ink text-sm sm:text-base leading-snug">'+esc(b.title)+'</h4>'+(b.pinned?'<span class="text-[10px] px-2 py-0.5 rounded-full bg-[#D9603B] text-[#FFF8ED] border border-ink font-bold shrink-0 -rotate-2">置顶</span>':'')+'</div>'+
+      '<div class="text-[11px] text-muted mt-1">'+esc(b.author||'鱼师傅精选')+'</div>'+
+      '<div class="flex flex-wrap gap-1.5 mt-2"><span class="tag">'+esc(b.price||'免费')+'</span><span class="tag">'+n+' 个设备版本</span>'+(b.categories||[]).map(c=>'<span class="tag">'+(ST.cats.find(x=>x.id===c)?.name||esc(c))+'</span>').join('')+'</div>'+
+      (b.desc?'<p class="text-[11px] text-muted mt-2 line-clamp-2">'+esc(b.desc)+'</p>':'')+'</div></div>';
+  }).join(''):'<div class="col-span-full text-center py-10 text-xs text-muted">这一栏还没上菜，鱼师傅正在备菜中…</div>';
+}
+function setFilter(f){ST.filter=f;renderBooks();}
+
+// —— 登录 ——
+$('login-form').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const qq=$('login-qq').value.trim(),pwd=$('login-pwd').value,pwd2=$('login-pwd2').value;
+  const btn=$('login-btn');btn.disabled=true;
+  try{
+    const chk=await api('/api/auth/check-qq',{method:'POST',json:{qq}});
+    $('qq-hint-tag').textContent=chk.masked?('账号邮箱 '+chk.masked):'';
+    if(chk.banned)throw new Error('这个账号被暂停使用，请联系鱼师傅');
+    if(!chk.allowed)throw new Error('该 QQ 还没通过白名单审核，请先点下方「新成员白名单登记」');
+    let r;
+    if(!chk.exists||chk.state==='new'){
+      $('first-setup-banner').classList.remove('hidden');$('confirm-password-group').classList.remove('hidden');
+      if(pwd!==pwd2||pwd.length<4)throw new Error('首次登录请设置至少 4 位密码，并确认一致');
+      r=await api('/api/auth/setup-password',{method:'POST',json:{qq,password:pwd}});
+    }else if(!chk.has_pin||chk.state==='otp_only'){
+      $('first-setup-banner').classList.add('hidden');$('confirm-password-group').classList.add('hidden');
+      throw new Error('该账号为邮箱验证码账号，请点「邮箱验证码登录」或「邮箱验证码重置」设置密码');
+    }else{
+      $('first-setup-banner').classList.add('hidden');$('confirm-password-group').classList.add('hidden');
+      r=await api('/api/auth/login',{method:'POST',json:{qq,password:pwd}});
+    }
+    if(r.ok===false||!r.token)throw new Error(r.error||'登录失败，请稍后再试');
+    ST.token=r.token;ST.qq=r.qq;
+    sessionStorage.setItem('ysf_token',ST.token);sessionStorage.setItem('ysf_qq',ST.qq);
+    if($('remember-chk').checked){localStorage.setItem('ysf_remember',JSON.stringify({qq:ST.qq,token:ST.token,ts:Date.now()}));}
+    toast('欢迎回到鱼师傅打饭口，QQ '+ST.qq);
+    await afterLogin();
+  }catch(err){toast(err.message,'error');}
+  finally{btn.disabled=false;}
+});
+function rememberSession(qq,token){
+  ST.token=token;ST.qq=qq;
+  sessionStorage.setItem('ysf_token',token);sessionStorage.setItem('ysf_qq',qq);
+  localStorage.setItem('ysf_remember',JSON.stringify({qq,token,ts:Date.now()}));
+}
+function renderNav(){
+  const p=$('user-nav-panel');
+  if(ST.token){
+    p.innerHTML='<span class="tag hidden sm:inline-flex">🐟 QQ '+esc(ST.qq)+'</span><button class="btn btn-soft" onclick="goHome()">🍚 今日书阁</button><button class="btn btn-ghost" onclick="logout()">退出</button>';
+  }else{
+    p.innerHTML='<button class="btn btn-ghost" onclick="showView(\'login\')">入店核验</button>';
+  }
+}
+function logout(){ST.token='';ST.qq='';sessionStorage.removeItem('ysf_token');sessionStorage.removeItem('ysf_qq');localStorage.removeItem('ysf_remember');renderNav();showView('login');toast('已安全退出','info');}
+async function afterLogin(){renderNav();await loadPublic();showView('library');}
+
+// —— 解锁与版本下载 ——
+function openUnlock(id){
+  const b=ST.books.find(x=>x.id===id);if(!b)return;
+  ST.currentBook=b;
+  modal(mhead('提取专属多版本 EPUB','请输入图书提取密码，并选择适合您阅读设备的版本')+
+    '<div class="p-6 space-y-4">'+
+    '<div class="flex items-center gap-4 p-3.5 bg-paper rounded-2xl border border-borderwarm"><div class="book-cover w-12 h-16 rounded-lg shrink-0 flex items-end p-1.5 text-white font-serif font-bold text-sm" style="background:linear-gradient(150deg,'+esc(b.cover_color||'#D9603B')+',#2E211B)">'+esc(b.title.slice(0,4))+'</div><div class="min-w-0 flex-1"><h4 class="font-bold text-ink text-sm truncate">'+esc(b.title)+'</h4><p class="text-xs text-muted mt-0.5">'+esc(b.author||'')+'</p><div class="flex flex-wrap gap-1.5 mt-1.5"><span class="tag">'+esc(b.price||'免费')+'</span><span class="tag">EPUB 3.0 多设备适配</span><span id="unlocked-badge" class="hidden text-[11px] font-semibold bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-md">✓ 提取密码已验证</span></div></div></div>'+
+    (b.password_hint?'<div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900">💡 <b>密码提示：</b>'+esc(b.password_hint)+'</div>':'')+
+    '<form id="unlock-form" class="flex gap-2"><input id="unlock-pwd" class="inp font-mono" placeholder="输入图书提取密码（区分大小写）" required><button class="btn btn-primary shrink-0" type="submit">验证解锁</button></form>'+
+    '<div id="format-selector-box" class="hidden space-y-3"><div class="text-xs font-semibold text-ink">选择版本（每档独立下载配额）</div><div id="format-cards-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div></div>'+
+    '<div id="download-progress-box" class="hidden p-4 rounded-xl bg-aquamist border border-borderwarm"><div id="dl-msg" class="text-xs text-ink mb-2">准备中…</div><div class="h-2 rounded-full bg-white overflow-hidden"><div id="dl-bar" class="h-full bg-amberbrand transition-all" style="width:0%"></div></div></div>'+
+    '</div>');
+  $('unlock-form').onsubmit=async ev=>{
+    ev.preventDefault();
+    try{
+      const d=await api('/api/books/'+encodeURIComponent(b.id)+'/quotas',{method:'POST',json:{password:$('unlock-pwd').value.trim()}});
+      ST.quotasBook=d.quotas;
+      $('unlock-form').classList.add('hidden');$('unlocked-badge').classList.remove('hidden');$('format-selector-box').classList.remove('hidden');
+      renderFormatCards();
+    }catch(err){toast(err.message,'error');}
+  };
+}
+function renderFormatCards(){
+  $('format-cards-grid').innerHTML=EF.map((k,i)=>{
+    const f=EDITIONS[k],q=ST.quotasBook[k]||{used:0,max:5,remaining:5,allowed:true},ed=ST.currentBook.editions[k]||{};
+    const can=q.allowed&&q.remaining>0&&ed.ready;
+    return '<div class="ins-format-card '+(!can?'opacity-60':'')+'" data-ed="'+k+'">'+
+      '<div class="flex items-center justify-between gap-2"><span class="px-2 py-0.5 rounded-md text-[11px] font-semibold '+f.bg+'">'+f.badge+'</span>'+(q.allowed?'<span class="text-[11px] font-mono text-muted">余 '+q.remaining+'/'+q.max+'</span>':'<span class="text-[11px] text-rose-700">已禁用</span>')+'</div>'+
+      '<div class="font-serif font-bold text-ink text-sm mt-2">'+f.name+'</div><div class="text-[11px] text-muted mt-1 leading-relaxed">'+f.desc+'</div>'+
+      '<div class="flex items-center justify-between gap-2 mt-3"><span class="text-[11px] text-muted">'+(ed.ready?fmtSize(ed.size):'未上传文件')+'</span>'+
+      '<button class="btn '+(can?'btn-primary':'btn-ghost')+'" '+(can?'':'disabled')+' onclick="startDownload(\''+k+'\')">📥 领取</button></div></div>';
+  }).join('');
+}
+async function startDownload(fmt){
+  const b=ST.currentBook,box=$('download-progress-box');
+  box.classList.remove('hidden');$('dl-bar').style.width='10%';$('dl-msg').textContent='正在提交打饭任务…';
+  try{
+    const r=await api('/api/tasks/create',{method:'POST',json:{bookId:b.id,format:fmt,password:$('unlock-pwd').value.trim(),downloadFileName:outname(b.title,fmt,ST.qq)}});
+    $('dl-bar').style.width='35%';
+    for(let i=0;i<90;i++){
+      await new Promise(res=>setTimeout(res,400));
+      const t=await api('/api/tasks/'+r.taskId);
+      $('dl-bar').style.width=t.progress+'%';$('dl-msg').textContent=t.message;
+      if(t.status==='done'){
+        $('dl-msg').textContent='✅ '+t.file_name+' 已就绪，正在开始下载…';
+        const a=document.createElement('a');a.href=withSC('/api/download/'+r.taskId);a.download=t.file_name;document.body.appendChild(a);a.click();a.remove();
+        toast('领取成功，已写入防伪溯源指纹');
+        const q=await api('/api/books/'+encodeURIComponent(b.id)+'/quotas',{method:'POST',json:{password:$('unlock-pwd').value.trim()}});
+        ST.quotasBook=q.quotas;renderFormatCards();
+        break;
+      }
+      if(t.status==='error')throw new Error(t.message);
+    }
+  }catch(err){$('dl-msg').textContent='⚠ '+err.message;toast(err.message,'error');}
+}
+function outname(title,fmt,qq){const base=String(title||'未命名').replace(/[\\/:*?"<>|\s]+/g,'_').slice(0,38);return '【鱼师傅】'+base+' · '+EDITIONS[fmt].name+' · QQ'+qq+'.epub';}
+
+function openRecommendModal(){
+  modal(mhead('📝 推荐书籍 / 留言','提交你心愿的书单或给鱼师傅留句话')+
+    '<div class="p-6 space-y-4"><div><label class="block text-xs font-semibold text-ink mb-1.5">推荐书名与作者</label><input id="rec-book" class="inp" placeholder="如：《xxx》 作者"></div>'+
+    '<div><label class="block text-xs font-semibold text-ink mb-1.5">推荐理由 / 评论（选填）</label><textarea id="rec-reason" rows="3" class="inp" placeholder="说说想看的原因或留言…"></textarea></div>'+
+    '<div class="flex justify-end gap-2"><button class="btn btn-ghost" onclick="closeModal()">取消</button><button class="btn btn-primary" onclick="submitRecommend()">提交留言</button></div></div>');
+}
+async function submitRecommend(){
+  try{await api('/api/recommendations',{method:'POST',json:{book:$('rec-book').value.trim(),reason:$('rec-reason').value.trim()}});closeModal();toast('已收到，鱼师傅记下啦！');}
+  catch(e){toast(e.message,'error');}
+}
+function openForgotModal(){
+  const qq=$('login-qq').value.trim();
+  modal(mhead('📧 邮箱验证码重置密码','验证码发送至 QQ 邮箱，与 fish小食堂 账号实时同步')+
+    '<div class="p-6 space-y-3">'+
+    '<input id="fp-qq" class="inp font-mono" placeholder="输入你的 QQ 号码" value="'+esc(qq)+'">'+
+    '<div class="flex gap-2"><input id="fp-code" class="inp font-mono" placeholder="邮件里的 6 位验证码" inputmode="numeric"><button type="button" class="btn btn-soft shrink-0" id="fp-send-btn" onclick="sendResetOtp()">发送验证码</button></div>'+
+    '<input id="fp-pwd" type="password" class="inp" placeholder="新密码（至少 4 位，字母/数字）">'+
+    '<div id="fp-result" class="hidden text-xs text-ink p-3 rounded-xl bg-aquamist border border-borderwarm"></div>'+
+    '<div class="flex justify-end gap-2"><button class="btn btn-ghost" onclick="closeModal()">关闭</button><button class="btn btn-primary" onclick="submitForgot()">重置并进店</button></div></div>');
+}
+async function sendResetOtp(){
+  const qq=$('fp-qq').value.trim(),btn=$('fp-send-btn');btn.disabled=true;
+  try{const d=await api('/api/auth/otp/send',{method:'POST',json:{qq,purpose:'reset'}});
+    const tip=$('fp-result');tip.classList.remove('hidden');
+    tip.textContent=d.error||('验证码已发送至 '+esc(d.masked||(qq+'@qq.com'))+'，5 分钟内有效');
+  }catch(e){toast(e.message,'error');}finally{btn.disabled=false;}
+}
+async function submitForgot(){
+  try{
+    const d=await api('/api/auth/pin/reset',{method:'POST',json:{qq:$('fp-qq').value.trim(),code:$('fp-code').value.trim(),pin:$('fp-pwd').value.trim()}});
+    if(d.ok===false||!d.token)throw new Error(d.error||'操作失败，请稍后再试');
+    rememberSession(d.qq,d.token);
+    closeModal();toast('密码已重置，欢迎回来！');await afterLogin();
+  }catch(e){toast(e.message,'error');}
+}
+function openOtpLoginModal(){
+  const qq=$('login-qq').value.trim();
+  modal(mhead('📧 邮箱验证码登录','免密老账号 / 忘记密码都能进，验证码发至 QQ 邮箱')+
+    '<div class="p-6 space-y-3">'+
+    '<input id="ol-qq" class="inp font-mono" placeholder="输入白名单 QQ" value="'+esc(qq)+'">'+
+    '<div class="flex gap-2"><input id="ol-code" class="inp font-mono" placeholder="邮件里的 6 位验证码" inputmode="numeric"><button type="button" class="btn btn-soft shrink-0" id="ol-send-btn" onclick="sendLoginOtp()">发送验证码</button></div>'+
+    '<div id="ol-result" class="hidden text-xs text-ink p-3 rounded-xl bg-aquamist border border-borderwarm"></div>'+
+    '<div class="flex justify-end gap-2"><button class="btn btn-ghost" onclick="closeModal()">关闭</button><button class="btn btn-primary" onclick="submitOtpLogin()">验证码进店</button></div></div>');
+}
+async function sendLoginOtp(){
+  const qq=$('ol-qq').value.trim(),btn=$('ol-send-btn');btn.disabled=true;
+  try{const d=await api('/api/auth/otp/send',{method:'POST',json:{qq,purpose:'login'}});
+    const tip=$('ol-result');tip.classList.remove('hidden');
+    tip.textContent=d.error||('验证码已发送至 '+esc(d.masked||(qq+'@qq.com'))+'，5 分钟内有效');
+  }catch(e){toast(e.message,'error');}finally{btn.disabled=false;}
+}
+async function submitOtpLogin(){
+  try{
+    const d=await api('/api/auth/otp/login',{method:'POST',json:{qq:$('ol-qq').value.trim(),code:$('ol-code').value.trim()}});
+    if(d.ok===false||!d.token)throw new Error(d.error||'操作失败，请稍后再试');
+    rememberSession(d.qq,d.token);
+    closeModal();toast('已用邮箱验证码进店，QQ '+d.qq);await afterLogin();
+  }catch(e){toast(e.message,'error');}
+}
+function openWhitelistApplyModal(){
+  modal(mhead('📝 新成员白名单登记','提交资料后私信鱼师傅审核，通过后与食堂账号通用')+
+    '<div class="p-6 space-y-3">'+
+    '<input id="wa-qq" class="inp font-mono" placeholder="本人 QQ 号（5~12 位数字）" inputmode="numeric">'+
+    '<input id="wa-xhs" class="inp" placeholder="小红书号（个人主页上的号，非昵称）">'+
+    '<input id="wa-city" class="inp" placeholder="常驻城市 / IP">'+
+    '<input id="wa-nick" class="inp" placeholder="昵称（选填）">'+
+    '<div id="wa-result" class="hidden text-xs text-ink p-3 rounded-xl bg-aquamist border border-borderwarm"></div>'+
+    '<div class="flex justify-end gap-2"><button class="btn btn-ghost" onclick="closeModal()">关闭</button><button class="btn btn-primary" onclick="submitWhitelistApply()">提交登记</button></div></div>');
+}
+async function submitWhitelistApply(){
+  try{
+    const d=await api('/api/whitelist/apply',{method:'POST',json:{qq:$('wa-qq').value.trim(),xhs:$('wa-xhs').value.trim(),city:$('wa-city').value.trim(),nick:$('wa-nick').value.trim()}});
+    const tip=$('wa-result');tip.classList.remove('hidden');tip.textContent=d.error||'登记已提交，请私信鱼师傅审核通过后即可进店';
+    if(!d.error)toast('登记已提交，等待鱼师傅审核','info');
+  }catch(e){toast(e.message,'error');}
+}
+
+// —— 后台 ——
+function openAdminLogin(){
+  modal(mhead('🔒 后厨止步','输入开发者密码进入后台管理中心')+
+    '<div class="p-6 space-y-4"><input id="admin-pwd" type="password" class="inp" placeholder="开发者密码"><div class="flex justify-end gap-2"><button class="btn btn-ghost" onclick="closeModal()">取消</button><button class="btn btn-primary" onclick="doAdminLogin()">解锁后台</button></div></div>');
+}
+async function doAdminLogin(){
+  try{const d=await api('/api/admin/login',{method:'POST',json:{password:$('admin-pwd').value}});
+    ST.adminToken=d.token;sessionStorage.setItem('ysf_admin',ST.adminToken);closeModal();showView('admin');await loadAdmin();toast('后台已解锁');}
+  catch(e){toast(e.message,'error');}
+}
+function adminLogout(){ST.adminToken='';sessionStorage.removeItem('ysf_admin');goHome();toast('后台已锁定','info');}
+async function dlCsv(e){e.preventDefault();if(!ST.adminToken){toast('请先解锁后台','error');return false;}
+  try{const r=await fetch(withSC('/api/admin/export.csv'),{headers:{'X-Ysf-Token':ST.adminToken}});
+    if(!r.ok){let d={};try{d=await r.json()}catch(_){}throw new Error(d.error||('请求失败 '+r.status));}
+    const blob=await r.blob(),url=URL.createObjectURL(blob),a=document.createElement('a');
+    a.href=url;a.download='鱼师傅打饭口台账.csv';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),3000);}
+  catch(err){toast(err.message,'error');}return false;}
+const ADMIN_TABS=[['dashboard','📊 总览与设置'],['whitelist','👥 QQ 白名单'],['cakes','🍚 出餐进度板'],['categories','🏷️ 分类标签'],['banners','🖼️ 顶端图片'],['announcements','📢 顶部公告'],['books','📚 书目与四档版本'],['quotas','🎟️ 下载次数权限'],['records','🧾 下载与防伪台账'],['recommendations','💬 推荐留言'],['verifier','🔍 本地防伪验伪器']];
+async function loadAdmin(){
+  const [dash,wl,cakes,cats,banners,ann,books,q,recs,rec]=await Promise.all([
+    api('/api/admin/dashboard',{admin:1}),api('/api/admin/whitelist',{admin:1}),api('/api/admin/cakes',{admin:1}),
+    api('/api/admin/categories',{admin:1}),api('/api/admin/banners',{admin:1}),api('/api/admin/announcements',{admin:1}),
+    api('/api/admin/books',{admin:1}),api('/api/admin/quotas',{admin:1}),api('/api/admin/records',{admin:1}),api('/api/admin/recommendations',{admin:1})]);
+  ST.adminDash=dash;ST.wl=wl.whitelist;ST.wlEnabled=wl.enabled;ST.users=wl.users;
+  ST.adminCakes=cakes.cakes;ST.adminCats=cats.categories;ST.adminCatsBooks=cats.books;
+  ST.adminBanners=banners.banners;ST.adminAnn=ann.announcements;ST.adminBooks=books.books;
+  ST.adminQuotas=q;ST.records=recs.records;ST.recs=rec.recommendations;
+  renderAdmin();
+}
+function switchAdminTab(t){ST.adminTab=t;renderAdmin();}
+function renderAdmin(){
+  const d=ST.adminDash||{};
+  $('admin-stats').innerHTML=[['白名单授权 QQ',d.whitelist_count],['独立验证访客',d.unique_users],['累计登录核验',d.total_logins],['累计下载',d.total_downloads],['防伪副本签发',d.total_tasks],['推荐留言',d.total_recommendations]]
+    .map(([k,v])=>'<div class="water-glass rounded-2xl border border-borderwarm p-3.5 shadow-aqua"><div class="text-[11px] text-muted">'+k+'</div><div class="font-mono font-bold text-xl text-ink mt-1">'+v+'</div></div>').join('');
+  $('admin-tabs').innerHTML=ADMIN_TABS.map(([k,n])=>'<button class="btn '+(ST.adminTab===k?'btn-primary':'btn-soft')+'" onclick="switchAdminTab(\''+k+'\')">'+n+'</button>').join('');
+  const P={dashboard:panelDashboard,whitelist:panelWhitelist,cakes:panelCakes,categories:panelCategories,banners:panelBanners,announcements:panelAnnouncements,books:panelBooks,quotas:panelQuotas,records:panelRecords,recommendations:panelRecommendations,verifier:panelVerifier};
+  (P[ST.adminTab]||panelDashboard)();
+}
+function adminCard(title,sub,body,extra=''){return '<div class="water-glass rounded-2xl border border-borderwarm p-5 shadow-aqua"><div class="flex flex-wrap items-center justify-between gap-2 pb-3 mb-4 border-b border-borderwarm"><div><h3 class="font-serif font-bold text-ink text-base">'+title+'</h3><p class="text-[11px] text-muted mt-0.5">'+sub+'</p></div>'+extra+'</div>'+body+'</div>';}
+function panelDashboard(){
+  const m=ST.meta,st=ST.adminQuotas;
+  $('admin-panel').innerHTML=adminCard('⚙ 站点与准入设置','修改标题、白名单拦截开关、默认下载次数与开发者密码',
+    '<div class="grid grid-cols-1 md:grid-cols-2 gap-4">'+
+    '<div><label class="text-xs font-semibold text-ink">站点名称</label><input id="set-title" class="inp mt-1" value="'+esc(m.title)+'"></div>'+
+    '<div><label class="text-xs font-semibold text-ink">副标题</label><input id="set-sub" class="inp mt-1" value="'+esc(m.subtitle)+'"></div>'+
+    '<div><label class="text-xs font-semibold text-ink">默认每版本下载次数</label><input id="set-quota" type="number" min="1" max="999" class="inp mt-1" value="'+esc(st.default_quota||5)+'"></div>'+
+    '<div><label class="text-xs font-semibold text-ink">修改开发者密码（留空不改）</label><input id="set-adminpwd" type="password" class="inp mt-1"></div>'+
+    '<div class="md:col-span-2 flex flex-wrap items-center gap-4 pt-2"><label class="flex items-center gap-2 text-xs font-semibold text-ink cursor-pointer"><input id="set-wl" type="checkbox" class="w-auto" '+(m.whitelist_enabled?'checked':'')+'>启用 QQ 白名单拦截（非白名单禁止登录）</label><button class="btn btn-primary" onclick="saveSettings()">💾 保存设置</button></div></div>');
+}
+async function saveSettings(){
+  try{await api('/api/admin/config',{method:'POST',admin:1,json:{site_title:$('set-title').value.trim(),subtitle:$('set-sub').value.trim(),default_quota:+$('set-quota').value,whitelist_enabled:$('set-wl').checked,new_admin_password:$('set-adminpwd').value}});
+    toast('设置已保存');await loadPublic();await loadAdmin();}
+  catch(e){toast(e.message,'error');}
+}
+function panelWhitelist(){
+  const qqs=Object.keys(ST.wl).sort();
+  const body='<div class="flex flex-wrap items-center gap-2 mb-4"><button class="btn btn-primary" onclick="openWhitelistImport()">📥 批量导入 QQ</button><button class="btn btn-soft" onclick="toggleWlGate()">'+(ST.wlEnabled?'🔓 暂停白名单限制':'🔒 开启白名单拦截')+'</button><button class="btn btn-danger" onclick="clearWl()">清空全部</button><span class="text-xs text-muted">当前 '+qqs.length+' 个 QQ · 白名单开关：'+(ST.wlEnabled?'已开启':'已关闭')+'</span></div>'+
+    '<div class="mb-4 flex gap-2"><input id="wl-one" class="inp font-mono" placeholder="单个添加 QQ 号码"><button class="btn btn-soft shrink-0" onclick="addWlOne()">+ 添加</button></div>'+
+    '<div class="overflow-x-auto scroll-thin"><table class="w-full text-xs"><thead><tr class="text-left text-muted border-b border-borderwarm"><th class="py-2">QQ 号码</th><th>密码状态</th><th>备注</th><th>加入时间</th><th>操作</th></tr></thead><tbody>'+
+    (qqs.length?qqs.map(q=>{const u=ST.users[q]||{},w=ST.wl[q];return '<tr class="border-b border-borderwarm/60"><td class="py-2 font-mono font-semibold">'+esc(q)+'</td><td>'+(u.hash?'<span class="text-emerald-700">已设密码</span>':'<span class="text-amber-700">待首次自设</span>')+'</td><td>'+esc(w.note||'')+'</td><td class="text-muted">'+esc(w.joined||'')+'</td><td class="flex gap-1.5 flex-wrap"><button class="btn btn-ghost !min-h-[28px] !py-1" onclick="toggleWlQq(\''+q+'\')">'+(w.paused?'恢复':'暂停')+'</button>'+(u.hash?'<button class="btn btn-ghost !min-h-[28px] !py-1" onclick="resetUserPwd(\''+q+'\')">重置密码</button>':'')+'</td></tr>';}).join(''):'<tr><td colspan="5" class="py-6 text-center text-muted">暂无白名单 QQ，点「批量导入」开始</td></tr>')+'</tbody></table></div>';
+  $('admin-panel').innerHTML=adminCard('👥 QQ 号码登录白名单与用户密码管理','支持批量粘贴多个 QQ 号；白名单 QQ 首次登录自助设置个人密码',body);
+}
+function openWhitelistImport(){modal(mhead('📥 批量导入 QQ 白名单','支持粘贴多个 QQ（空格 / 逗号 / 换行分隔）')+'<div class="p-6 space-y-3"><textarea id="wl-text" rows="7" class="inp font-mono" placeholder="3189268831\n3183213864\n123456 234567"></textarea><div class="flex justify-end gap-2"><button class="btn btn-ghost" onclick="closeModal()">取消</button><button class="btn btn-primary" onclick="doWlImport()">导入白名单</button></div></div>');}
+async function doWlImport(){try{const d=await api('/api/admin/whitelist/batch',{method:'POST',admin:1,json:{text:$('wl-text').value}});closeModal();toast('成功导入 '+d.added+' 个 QQ');await loadAdmin();}catch(e){toast(e.message,'error');}}
+async function addWlOne(){const q=$('wl-one').value.trim();if(!q)return;try{await api('/api/admin/whitelist',{method:'POST',admin:1,json:{qq:q}});$('wl-one').value='';toast('已添加');await loadAdmin();}catch(e){toast(e.message,'error');}}
+async function toggleWlGate(){try{await api('/api/admin/whitelist/toggle',{method:'POST',admin:1,json:{enabled:!ST.wlEnabled}});await loadPublic();await loadAdmin();toast('已切换白名单拦截');}catch(e){toast(e.message,'error');}}
+async function toggleWlQq(q){const w=ST.wl[q];try{await api('/api/admin/whitelist/toggle',{method:'POST',admin:1,json:{qq:q,paused:!w.paused}});await loadAdmin();}catch(e){toast(e.message,'error');}}
+async function resetUserPwd(q){if(!confirm('重置 QQ '+q+' 的密码？对方下次登录需重新自设。'))return;try{await api('/api/admin/whitelist/reset-password',{method:'POST',admin:1,json:{qq:q}});toast('已重置');await loadAdmin();}catch(e){toast(e.message,'error');}}
+async function clearWl(){if(!confirm('确定清空全部白名单 QQ？'))return;try{await api('/api/admin/whitelist/clear',{method:'POST',admin:1,json:{}});await loadAdmin();toast('已清空');}catch(e){toast(e.message,'error');}}
+function panelCakes(){
+  const row=c=>'<tr class="border-b border-borderwarm/60"><td class="py-2"><select id="ck-st-'+c.id+'" class="inp !min-h-[32px] !py-1"><option value="done" '+(c.status==='done'?'selected':'')+'>🍚 已出餐</option><option value="todo" '+(c.status==='todo'?'selected':'')+'>🥣 备菜中</option></select></td><td><input id="ck-t-'+c.id+'" class="inp !min-h-[32px] !py-1" value="'+esc(c.title)+'"></td><td><input id="ck-n-'+c.id+'" class="inp !min-h-[32px] !py-1" value="'+esc(c.note||'')+'"></td><td><input id="ck-w-'+c.id+'" type="number" class="inp !min-h-[32px] !py-1" value="'+(c.weight||0)+'"></td><td class="flex gap-1"><button class="btn btn-soft !min-h-[28px] !py-1" onclick="saveCake(\''+c.id+'\')">保存</button><button class="btn btn-danger !min-h-[28px] !py-1" onclick="delCake(\''+c.id+'\')">删</button></td></tr>';
+  $('admin-panel').innerHTML=adminCard('🍚 已出餐 / 备菜中进度管理','增删改或切换状态，前台读者书阁顶部双栏实时同步',
+    '<button class="btn btn-primary mb-4" onclick="saveCake(\'\')">+ 添加进度记录</button><div class="overflow-x-auto"><table class="w-full text-xs"><thead><tr class="text-left text-muted border-b border-borderwarm"><th>制作状态</th><th>书名 / 作品</th><th>备注</th><th>权重</th><th>操作</th></tr></thead><tbody>'+(ST.adminCakes.map(row).join('')||'<tr><td colspan="5" class="py-6 text-center text-muted">暂无记录</td></tr>')+'</tbody></table></div>');
+}
+async function saveCake(id){
+  const g=x=>$('ck-'+x+'-'+id)?.value||'';
+  try{await api('/api/admin/grass-cakes',{method:'POST',admin:1,json:{id,status:g('st'),title:g('t'),note:g('n'),weight:+g('w')}});await loadAdmin();await loadPublic();toast('已保存');}catch(e){toast(e.message,'error');}
+}
+async function delCake(id){try{await api('/api/admin/grass-cakes/delete',{method:'POST',admin:1,json:{id}});await loadAdmin();await loadPublic();}catch(e){toast(e.message,'error');}}
+function panelCategories(){
+  const row=c=>'<tr class="border-b border-borderwarm/60"><td class="py-2"><input id="cat-n-'+c.id+'" class="inp !min-h-[32px] !py-1" value="'+esc(c.name)+'"></td><td class="text-muted">'+c.id+'</td><td class="flex gap-1"><button class="btn btn-soft !min-h-[28px] !py-1" onclick="saveCat(\''+c.id+'\')">保存</button><button class="btn btn-soft !min-h-[28px] !py-1" onclick="openCatBooks()">📚 关联书籍</button><button class="btn btn-danger !min-h-[28px] !py-1" onclick="delCat(\''+c.id+'\')">删</button></td></tr>';
+  $('admin-panel').innerHTML=adminCard('🏷️ 书籍分类标签管理','默认包含 BL、BG、无CP，可随时新增、重命名并关联书籍',
+    '<button class="btn btn-primary mb-4" onclick="saveCat(\'\')">+ 添加分类</button><div class="overflow-x-auto"><table class="w-full text-xs"><thead><tr class="text-left text-muted border-b border-borderwarm"><th>分类名称</th><th>标识</th><th>操作</th></tr></thead><tbody>'+ST.adminCats.map(row).join('')+'</tbody></table></div>');
+}
+async function saveCat(id){const n=$('cat-n-'+id)?.value?.trim();if(!n)return;try{await api('/api/admin/categories',{method:'POST',admin:1,json:{id,name:n}});await loadAdmin();await loadPublic();toast('已保存');}catch(e){toast(e.message,'error');}}
+async function delCat(id){if(!confirm('删除该分类？'))return;try{await api('/api/admin/categories/delete',{method:'POST',admin:1,json:{id}});await loadAdmin();await loadPublic();}catch(e){toast(e.message,'error');}}
+function openCatBooks(){modal(mhead('📚 关联书籍到分类','勾选需要加入可供下载书籍的分类')+'<div class="p-6 space-y-3">'+ST.adminCatsBooks.map(b=>'<div class="flex items-center justify-between gap-3 p-2.5 rounded-xl border border-borderwarm"><span class="text-xs font-semibold text-ink">'+esc(b.title)+'</span><div class="flex flex-wrap gap-2">'+ST.adminCats.map(c=>'<label class="flex items-center gap-1 text-[11px] text-muted cursor-pointer"><input type="checkbox" class="w-auto" data-book="'+b.id+'" data-cat="'+c.id+'" '+((b.categories||[]).includes(c.id)?'checked':'')+'>'+esc(c.name)+'</label>').join('')+'</div></div>').join('')+'<div class="flex justify-end"><button class="btn btn-primary" onclick="saveCatBooks()">保存关联</button></div></div>');}
+async function saveCatBooks(){const map={};document.querySelectorAll('input[data-book]').forEach(el=>{const b=el.dataset.book;map[b]=map[b]||[];if(el.checked)map[b].push(el.dataset.cat);});try{for(const [bookId,categories] of Object.entries(map))await api('/api/admin/categories/assign-books',{method:'POST',admin:1,json:{bookId,categories}});closeModal();toast('分类关联已更新');await loadAdmin();await loadPublic();}catch(e){toast(e.message,'error');}}
+function panelBanners(){
+  const row=b=>'<tr class="border-b border-borderwarm/60"><td class="py-2"><input id="bn-u-'+b.id+'" class="inp !min-h-[32px] !py-1" value="'+esc(b.url||'')+'" placeholder="图片 URL"></td><td><input id="bn-t-'+b.id+'" class="inp !min-h-[32px] !py-1" value="'+esc(b.title||'')+'"></td><td><input id="bn-w-'+b.id+'" type="number" class="inp !min-h-[32px] !py-1" value="'+(b.weight||0)+'"></td><td><select id="bn-e-'+b.id+'" class="inp !min-h-[32px] !py-1"><option value="1" '+(b.enabled?'selected':'')+'>展示中</option><option value="0" '+(b.enabled?'':'selected')+'>隐藏</option></select></td><td class="flex gap-1"><button class="btn btn-soft !min-h-[28px] !py-1" onclick="saveBanner(\''+b.id+'\')">保存</button><button class="btn btn-danger !min-h-[28px] !py-1" onclick="delBanner(\''+b.id+'\')">删</button></td></tr>';
+  $('admin-panel').innerHTML=adminCard('🖼️ 登录后首页顶端图片管理','填写图片链接并启用，将展示在读者书阁最上方',
+    '<button class="btn btn-primary mb-4" onclick="saveBanner(\'\')">+ 添加 / 上传顶端图片</button><div class="overflow-x-auto"><table class="w-full text-xs"><thead><tr class="text-left text-muted border-b border-borderwarm"><th>图片链接</th><th>说明</th><th>权重</th><th>前台状态</th><th>操作</th></tr></thead><tbody>'+(ST.adminBanners.map(row).join('')||'<tr><td colspan="5" class="py-6 text-center text-muted">暂无图片</td></tr>')+'</tbody></table></div>');
+}
+async function saveBanner(id){const g=x=>$('bn-'+x+'-'+id)?.value||'';try{await api('/api/admin/banners',{method:'POST',admin:1,json:{id,url:g('u'),title:g('t'),weight:+g('w'),enabled:g('e')==='1'}});await loadAdmin();await loadPublic();toast('已保存');}catch(e){toast(e.message,'error');}}
+async function delBanner(id){try{await api('/api/admin/banners/delete',{method:'POST',admin:1,json:{id}});await loadAdmin();await loadPublic();}catch(e){toast(e.message,'error');}}
+function panelAnnouncements(){
+  const row=a=>'<tr class="border-b border-borderwarm/60"><td class="py-2"><input id="an-tg-'+a.id+'" class="inp !min-h-[32px] !py-1" value="'+esc(a.tag||'')+'"></td><td><input id="an-ti-'+a.id+'" class="inp !min-h-[32px] !py-1" value="'+esc(a.title||'')+'"></td><td><input id="an-co-'+a.id+'" class="inp !min-h-[32px] !py-1" value="'+esc((a.content||'').slice(0,60))+'"></td><td><input id="an-w-'+a.id+'" type="number" class="inp !min-h-[32px] !py-1" value="'+(a.weight||0)+'"></td><td><select id="an-e-'+a.id+'" class="inp !min-h-[32px] !py-1"><option value="1" '+(a.enabled?'selected':'')+'>展示中</option><option value="0" '+(a.enabled?'':'selected')+'>隐藏</option></select></td><td class="flex gap-1"><button class="btn btn-soft !min-h-[28px] !py-1" onclick="saveAnn(\''+a.id+'\')">保存</button><button class="btn btn-danger !min-h-[28px] !py-1" onclick="delAnn(\''+a.id+'\')">删</button></td></tr>';
+  $('admin-panel').innerHTML=adminCard('📢 网站顶部公告管理','所有「展示中」的公告将在网页最顶部轮播',
+    '<button class="btn btn-primary mb-4" onclick="saveAnn(\'\')">+ 添加新公告</button><div class="overflow-x-auto"><table class="w-full text-xs"><thead><tr class="text-left text-muted border-b border-borderwarm"><th>标签</th><th>标题</th><th>内容</th><th>权重</th><th>状态</th><th>操作</th></tr></thead><tbody>'+(ST.adminAnn.map(row).join('')||'<tr><td colspan="6" class="py-6 text-center text-muted">暂无公告</td></tr>')+'</tbody></table></div>');
+}
+async function saveAnn(id){const g=x=>$('an-'+x+'-'+id)?.value||'';try{await api('/api/admin/announcements',{method:'POST',admin:1,json:{id,tag:g('tg'),title:g('ti'),content:g('co'),weight:+g('w'),enabled:g('e')==='1'}});await loadAdmin();await loadPublic();toast('已保存');}catch(e){toast(e.message,'error');}}
+async function delAnn(id){try{await api('/api/admin/announcements/delete',{method:'POST',admin:1,json:{id}});await loadAdmin();await loadPublic();}catch(e){toast(e.message,'error');}}
+function panelBooks(){
+  const row=b=>{
+    const slots=EF.map(k=>{const e=(b.editions||{})[k];return '<div class="flex items-center justify-between gap-2 px-2 py-1 rounded-lg bg-white border border-borderwarm/70 text-[11px]"><span>'+EDITIONS[k].name+'</span><span class="flex items-center gap-1">'+(e&&e.path?'<span class="text-emerald-700">✓ '+fmtSize(e.size)+'</span>':'<span class="text-muted">未上传</span>')+'<button class="text-amberbrand hover:underline" onclick="openUpload(\''+b.id+'\',\''+k+'\')">上传</button>'+(e&&e.path?'<button class="text-rose-600" onclick="delEdition(\''+b.id+'\',\''+k+'\')">✕</button>':'')+'</span></div>';}).join('');
+    return '<div class="p-4 rounded-2xl border border-borderwarm bg-white/80 flex flex-col md:flex-row gap-4"><div class="w-14 h-20 rounded-lg shrink-0 flex items-end p-1.5 text-white font-serif font-bold text-xs book-cover" style="background:linear-gradient(150deg,'+esc(b.cover_color||'#D9603B')+',#2E211B)">'+esc(b.title.slice(0,6))+'</div>'+
+      '<div class="flex-1 min-w-0"><div class="flex flex-wrap items-center gap-2"><h4 class="font-serif font-bold text-ink text-sm">'+esc(b.title)+'</h4><span class="tag">'+esc(b.author||'')+'</span><span class="tag">密码：'+esc(b.password||'空')+'</span>'+(b.price?'<span class="tag">'+esc(b.price)+'</span>':'')+(b.visible?'<span class="tag !bg-emerald-100 !text-emerald-800">展示中</span>':'<span class="tag !bg-rose-100 !text-rose-800">已隐藏</span>')+'</div>'+
+      (b.password_hint?'<div class="text-[11px] text-muted mt-1">💡 '+esc(b.password_hint)+'</div>':'')+
+      '<div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 mt-2.5">'+slots+'</div></div>'+
+      '<div class="flex md:flex-col gap-1.5 shrink-0"><button class="btn btn-soft !min-h-[32px]" onclick="openBookEdit(\''+b.id+'\')">编辑</button><button class="btn btn-ghost !min-h-[32px]" onclick="togglePin(\''+b.id+'\','+(!b.pinned)+')">'+(b.pinned?'取消置顶':'置顶')+'</button><button class="btn btn-danger !min-h-[32px]" onclick="delBook(\''+b.id+'\')">删除</button></div></div>';
+  };
+  $('admin-panel').innerHTML=adminCard('📚 网站展示书籍与四档 EPUB 书库管理','支持一键置顶、修改价格与密码提示、分别上传与删除四档设备版本',
+    '<button class="btn btn-primary mb-4" onclick="openBookEdit(\'\')">+ 添加书籍 & 上传多版本 EPUB</button><div class="space-y-3">'+(ST.adminBooks.map(row).join('')||'<div class="text-center py-8 text-xs text-muted">还没有书目，点上方按钮添加第一本</div>')+'</div>');
+}
+function openBookEdit(id){
+  const b=ST.adminBooks.find(x=>x.id===id)||{title:'',author:'',desc:'',cover_color:'#D9603B',categories:[],password:'',password_hint:'',price:'免费',visible:true,pinned:false,weight:0};
+  modal(mhead(id?'✏️ 编辑书籍':'📖 添加新书','保存后可分别为通用 / Kindle / Kobo / 多看四档上传 EPUB')+
+    '<div class="p-6 space-y-3"><div class="grid grid-cols-1 sm:grid-cols-2 gap-3">'+
+    '<div><label class="text-xs font-semibold text-ink">书名 *</label><input id="bk-title" class="inp mt-1" value="'+esc(b.title)+'"></div>'+
+    '<div><label class="text-xs font-semibold text-ink">作者</label><input id="bk-author" class="inp mt-1" value="'+esc(b.author||'')+'"></div>'+
+    '<div><label class="text-xs font-semibold text-ink">提取密码</label><input id="bk-pwd" class="inp mt-1 font-mono" value="'+esc(b.password||'')+'"></div>'+
+    '<div><label class="text-xs font-semibold text-ink">密码提示 / 价格说明</label><input id="bk-hint" class="inp mt-1" value="'+esc(b.password_hint||'')+'" placeholder="如：群公告 / 免费"></div>'+
+    '<div><label class="text-xs font-semibold text-ink">价格标签</label><input id="bk-price" class="inp mt-1" value="'+esc(b.price||'免费')+'"></div>'+
+    '<div><label class="text-xs font-semibold text-ink">封面色</label><input id="bk-color" type="color" class="inp !p-1 mt-1" value="'+esc(b.cover_color||'#D9603B')+'"></div></div>'+
+    '<div><label class="text-xs font-semibold text-ink">简介</label><textarea id="bk-desc" rows="2" class="inp mt-1">'+esc(b.desc||'')+'</textarea></div>'+
+    '<div><label class="text-xs font-semibold text-ink">分类标签</label><div class="flex flex-wrap gap-2 mt-1.5">'+ST.adminCats.map(c=>'<label class="flex items-center gap-1.5 text-xs text-ink cursor-pointer"><input type="checkbox" class="w-auto" id="bk-cat-'+c.id+'" '+((b.categories||[]).includes(c.id)?'checked':'')+'>'+esc(c.name)+'</label>').join('')+'</div></div>'+
+    '<div class="flex flex-wrap items-center gap-4 text-xs"><label class="flex items-center gap-1.5"><input type="checkbox" id="bk-vis" class="w-auto" '+(b.visible?'checked':'')+'>前台展示</label><label class="flex items-center gap-1.5"><input type="checkbox" id="bk-pin" class="w-auto" '+(b.pinned?'checked':'')+'>置顶</label><label>权重 <input id="bk-w" type="number" class="inp !w-20 !min-h-[30px] !py-0.5" value="'+(b.weight||0)+'"></label></div>'+
+    '<div class="flex justify-end gap-2 pt-2"><button class="btn btn-ghost" onclick="closeModal()">取消</button><button class="btn btn-primary" onclick="saveBook(\''+id+'\')">💾 保存书籍</button></div></div>');
+}
+async function saveBook(id){
+  const cats=ST.adminCats.filter(c=>$('bk-cat-'+c.id)?.checked).map(c=>c.id);
+  try{const d=await api('/api/admin/books',{method:'POST',admin:1,json:{id,title:$('bk-title').value.trim(),author:$('bk-author').value.trim(),password:$('bk-pwd').value.trim(),password_hint:$('bk-hint').value.trim(),price:$('bk-price').value.trim(),cover_color:$('bk-color').value,desc:$('bk-desc').value.trim(),categories:cats,visible:$('bk-vis').checked,pinned:$('bk-pin').checked,weight:+$('bk-w').value}});
+    closeModal();toast('书籍已保存，现在可以上传四档 EPUB');await loadAdmin();await loadPublic();
+    if(!id)openUpload(d.book.id,'general');}
+  catch(e){toast(e.message,'error');}
+}
+async function delBook(id){if(!confirm('删除这本书及其四档 EPUB 文件？'))return;try{await api('/api/admin/books/delete',{method:'POST',admin:1,json:{id}});await loadAdmin();await loadPublic();toast('已删除');}catch(e){toast(e.message,'error');}}
+async function togglePin(id,v){try{const b=ST.adminBooks.find(x=>x.id===id);await api('/api/admin/books',{method:'POST',admin:1,json:Object.assign({},b,{pinned:v})});await loadAdmin();await loadPublic();}catch(e){toast(e.message,'error');}}
+async function delEdition(id,fmt){if(!confirm('删除该设备版本的 EPUB 文件？'))return;try{await api('/api/admin/books/edition-delete',{method:'POST',admin:1,json:{id,format:fmt}});await loadAdmin();await loadPublic();}catch(e){toast(e.message,'error');}}
+function openUpload(bookId,fmt){
+  const b=ST.adminBooks.find(x=>x.id===bookId),e=((b&&b.editions)||{})[fmt]||{};
+  modal(mhead('📤 上传 '+EDITIONS[fmt].name+' EPUB','2 MB 分片续传，进度可见、断网不重来')+
+    '<div class="p-6 space-y-4"><label class="block border-2 border-dashed border-borderwarm rounded-xl p-6 text-center cursor-pointer hover:bg-aquamist"><div class="text-xs text-ink font-semibold">点击选择 .epub 文件（最大 300 MB）</div><input id="up-file" type="file" accept=".epub" class="hidden"></label>'+
+    '<div><label class="text-xs font-semibold text-ink">用户下载文件名（可自定义，留空用默认）</label><input id="up-name" class="inp mt-1" value="'+esc(e.file_name||'')+'" placeholder="留空自动生成"></div>'+
+    '<div class="hidden" id="up-prog-box"><div id="up-msg" class="text-xs text-ink mb-1.5">准备上传…</div><div class="h-2 rounded-full bg-aquamist overflow-hidden"><div id="up-bar" class="h-full bg-amberbrand transition-all" style="width:0%"></div></div></div>'+
+    '<div class="flex justify-end gap-2"><button class="btn btn-ghost" onclick="closeModal()">取消</button><button class="btn btn-primary" id="up-go" onclick="doUpload(\''+bookId+'\',\''+fmt+'\')">开始上传</button></div></div>');
+}
+async function doUpload(bookId,fmt){
+  const f=$('up-file').files[0];if(!f){toast('请先选择 .epub 文件','error');return;}
+  $('up-prog-box').classList.remove('hidden');$('up-go').disabled=true;
+  const uid=Date.now().toString(36)+Math.random().toString(36).slice(2,9),CHUNK=2*1048576;
+  const sk='ysf_up_'+f.name+'|'+f.size+'|'+f.lastModified,cached=sessionStorage.getItem(sk);
+  const upId=cached||uid;sessionStorage.setItem(sk,upId);
+  const fields={uid:upId,bookId,format:fmt,name:f.name,size:f.size,customName:$('up-name').value.trim()};
+  try{
+    const init=await api('/api/admin/upload/init',{method:'POST',admin:1,json:fields});
+    let off=init.offset||0;
+    const upd=(d,txt)=>{$('up-bar').style.width=Math.round(d/f.size*100)+'%';$('up-msg').textContent=txt+' · '+Math.round(d/f.size*100)+'% ('+fmtSize(d)+'/'+fmtSize(f.size)+')';};
+    upd(off,off>0?'断点续传':'正在分片上传');
+    while(off<f.size){
+      const end=Math.min(f.size,off+CHUNK);
+      const r=await api('/api/admin/upload/chunk?uid='+encodeURIComponent(upId)+'&offset='+off,{admin:1,method:'POST',body:f.slice(off,end),headers:{'Content-Type':'application/octet-stream'}});
+      off=r.offset;upd(off,'正在分片上传');
+    }
+    $('up-msg').textContent='正在校验并入库…';
+    await api('/api/admin/upload/finish?uid='+encodeURIComponent(upId),{admin:1,method:'POST'});
+    sessionStorage.removeItem(sk);closeModal();toast(EDITIONS[fmt].name+' 上传成功');await loadAdmin();await loadPublic();
+  }catch(e){$('up-msg').textContent='⚠ '+e.message;toast(e.message,'error');$('up-go').disabled=false;}
+}
+function panelQuotas(){
+  const q=ST.adminQuotas.quotas;
+  const rows=Object.keys(q).map(k=>{const [qq,bid]=k.split('|'),b=ST.adminBooks.find(x=>x.id===bid),cfg=q[k];
+    return '<tr class="border-b border-borderwarm/60"><td class="py-2 font-mono">'+esc(qq)+'</td><td>'+esc(b?b.title:bid)+'</td><td class="font-mono">'+(cfg.default_max||ST.adminQuotas.default_quota)+'</td><td>'+(cfg.allowed===false?'<span class="text-rose-700">禁用</span>':'<span class="text-emerald-700">允许</span>')+'</td><td><button class="btn btn-soft !min-h-[28px] !py-1" onclick="openUserQuota(\''+esc(qq)+'\',\''+esc(bid)+'\')">单独管理</button></td></tr>';});
+  $('admin-panel').innerHTML=adminCard('🎟️ 登录者身份与各版本下载次数权限管理','默认每位读者对每本书各版本拥有 5 次下载配额，支持统一或单独修改',
+    '<button class="btn btn-primary mb-4" onclick="openUniformQuota()">⚙ 统一设置次数 / 权限</button><div class="overflow-x-auto"><table class="w-full text-xs"><thead><tr class="text-left text-muted border-b border-borderwarm"><th>用户 QQ</th><th>书籍</th><th>默认上限</th><th>权限</th><th>操作</th></tr></thead><tbody>'+(rows.join('')||'<tr><td colspan="5" class="py-6 text-center text-muted">暂无单独配额记录（全部使用默认 '+esc(ST.adminQuotas.default_quota)+' 次）</td></tr>')+'</tbody></table></div>');
+}
+function openUniformQuota(){modal(mhead('⚙ 统一修改下载次数 / 权限','将应用到所有用户与所有书籍的各设备版本')+
+  '<div class="p-6 space-y-3"><div><label class="text-xs font-semibold text-ink">每版本下载次数上限</label><input id="uq-max" type="number" min="1" max="999" class="inp mt-1" value="'+(ST.adminQuotas?.default_quota||5)+'"></div>'+
+  '<label class="flex items-center gap-2 text-xs text-ink"><input id="uq-allow" type="checkbox" class="w-auto" checked>允许下载</label>'+
+  '<div class="flex justify-end gap-2"><button class="btn btn-ghost" onclick="closeModal()">取消</button><button class="btn btn-primary" onclick="doUniformQuota()">保存统一设置</button></div></div>');}
+async function doUniformQuota(){try{const d=await api('/api/admin/quotas/uniform',{method:'POST',admin:1,json:{max:+$('uq-max').value,allowed:$('uq-allow').checked}});closeModal();toast('已更新 '+d.updated+' 条配额');await loadAdmin();}catch(e){toast(e.message,'error');}}
+function openUserQuota(qq,bid){
+  const cfg=(ST.adminQuotas.quotas[qq+'|'+bid]||{}).editions||{};
+  modal(mhead('🎟️ 单独权限管理 · QQ '+esc(qq),esc(ST.adminBooks.find(b=>b.id===bid)?.title||bid))+
+    '<div class="p-6 space-y-3">'+EF.map(k=>{const e=cfg[k]||{};return '<div class="flex items-center gap-3 p-2.5 rounded-xl border border-borderwarm"><span class="text-xs font-semibold text-ink w-24">'+EDITIONS[k].name+'</span><label class="text-xs text-muted flex items-center gap-1"><input type="checkbox" class="w-auto" id="uq-e-'+k+'" '+(e.allowed!==false?'checked':'')+'>允许</label><label class="text-xs text-muted flex items-center gap-1">上限 <input type="number" class="inp !w-20 !min-h-[30px] !py-0.5" id="uq-m-'+k+'" value="'+(e.max||ST.adminQuotas.default_quota||5)+'"></label></div>';}).join('')+
+    '<div class="flex justify-end"><button class="btn btn-primary" onclick="doUserQuota(\''+esc(qq)+'\',\''+esc(bid)+'\')">保存</button></div></div>');
+}
+async function doUserQuota(qq,bid){const editions={};EF.forEach(k=>editions[k]={allowed:$('uq-e-'+k).checked,max:+$('uq-m-'+k).value});try{await api('/api/admin/quotas/user',{method:'POST',admin:1,json:{qq,bookId:bid,editions}});closeModal();toast('已保存');await loadAdmin();}catch(e){toast(e.message,'error');}}
+function panelRecords(){
+  const f=ST.filter.toLowerCase(),list=ST.records.filter(r=>!f||[r.qq,r.book_title,r.file_name,r.sig,r.format].some(x=>String(x||'').toLowerCase().includes(f)));
+  const q=ST.filter;
+  $('admin-panel').innerHTML=adminCard('🧾 图书下载内容与防伪溯源明细',list.length+' 条记录 · 支持按 QQ、书名、版本、防伪签名筛选',
+    '<div class="flex flex-wrap gap-2 mb-4"><input id="rec-filter" class="inp !w-64" value="'+esc(ST.filter)+'" placeholder="搜索 QQ / 书名 / 版本 / 防伪签名"><button class="btn btn-soft" onclick="ST.filter=$(\'rec-filter\').value;renderAdmin()">筛选</button></div>'+
+    '<div class="overflow-x-auto scroll-thin"><table class="w-full text-xs"><thead><tr class="text-left text-muted border-b border-borderwarm"><th>时间</th><th>下载者 QQ</th><th>图书内容</th><th>版本</th><th>专属防伪签名</th><th>状态</th><th>操作</th></tr></thead><tbody>'+
+    (list.slice(0,200).map(r=>'<tr class="border-b border-borderwarm/60"><td class="py-2 text-muted whitespace-nowrap">'+esc(r.time)+'</td><td class="font-mono">'+esc(r.qq)+'</td><td>'+esc(r.book_title)+'</td><td>'+(EDITIONS[r.format]?.name||esc(r.format))+'</td><td class="font-mono text-amberbrand">'+esc(r.sig||'生成中')+'</td><td>'+esc(r.status)+'</td><td><button class="text-rose-600" onclick="delRecord(\''+r.id+'\')">删</button></td></tr>').join('')||'<tr><td colspan="7" class="py-6 text-center text-muted">暂无下载记录</td></tr>')+'</tbody></table></div>');
+}
+async function delRecord(id){if(!confirm('删除这条台账记录？'))return;try{await api('/api/admin/records/delete',{method:'POST',admin:1,json:{id}});await loadAdmin();}catch(e){toast(e.message,'error');}}
+function panelRecommendations(){
+  const row=r=>'<tr class="border-b border-borderwarm/60"><td class="py-2 text-muted whitespace-nowrap">'+esc(r.time)+'</td><td class="font-mono">'+esc(r.qq)+'</td><td class="font-semibold text-ink">'+esc(r.book)+'</td><td>'+esc(r.reason||'')+'</td><td><select class="inp !min-h-[30px] !py-0.5" onchange="setRecStatus(\''+r.id+'\',this.value)">'+['待处理','已采纳','已回复','已归档'].map(s=>'<option '+(r.status===s?'selected':'')+'>'+s+'</option>').join('')+'</select></td></tr>';
+  $('admin-panel').innerHTML=adminCard('💬 登录者推荐书籍与评论留言',ST.recs.length+' 条留言',
+    '<div class="overflow-x-auto"><table class="w-full text-xs"><thead><tr class="text-left text-muted border-b border-borderwarm"><th>提交时间</th><th>推荐者 QQ</th><th>推荐书籍与作者</th><th>理由 / 评论</th><th>处理状态</th></tr></thead><tbody>'+(ST.recs.map(row).join('')||'<tr><td colspan="5" class="py-6 text-center text-muted">暂无留言</td></tr>')+'</tbody></table></div>');
+}
+async function setRecStatus(id,status){try{await api('/api/admin/recommendations/update',{method:'POST',admin:1,json:{id,status}});toast('状态已更新');}catch(e){toast(e.message,'error');}}
+function panelVerifier(){
+  $('admin-panel').innerHTML=adminCard('🔍 鱼师傅打饭口 · EPUB 防伪溯源校验器','本地浏览器内存解码，不上传服务器；解析 OPF 元数据与零宽字符隐形指纹',
+    '<label class="block border-2 border-dashed border-borderwarm rounded-2xl p-8 text-center cursor-pointer hover:bg-aquamist"><div class="text-2xl">📦</div><div class="text-sm font-semibold text-ink mt-2">点击选择从本站下载的 .epub 文件</div><div class="text-[11px] text-muted mt-1">JSZip 本地解析，不上传任何字节</div><input id="vf-file" type="file" accept=".epub" class="hidden"></label>'+
+    '<div id="vf-result" class="mt-4 text-xs text-muted">等待检测样本…</div>');
+  $('vf-file').onchange=async e=>{
+    const f=e.target.files[0];if(!f)return;
+    $('vf-result').textContent='正在本地解析…';
+    try{
+      const z=await JSZip.loadAsync(await f.arrayBuffer());
+      let opfPath=null,firstX=null;
+      for(const n of Object.keys(z.files)){
+        if(!opfPath&&/^META-INF\/container\.xml$/i.test(n)){
+          const c=await z.files[n].async('string');const m=c.match(/full-path="([^"]+\.opf)"/i);if(m)opfPath=m[1];
+        }
+        if(!firstX&&/\.(xhtml|html|htm)$/i.test(n)&&!/^META-INF\//i.test(n))firstX=n;
+      }
+      if(!opfPath)opfPath=Object.keys(z.files).find(n=>/\.opf$/i.test(n));
+      const opf=opfPath?await z.files[opfPath].async('string'):'';
+      const get=n=>{const m=opf.match(new RegExp('<meta\\s+name="'+n+'"\\s+content="([^"]*)"','i'));return m?m[1]:'';};
+      let zwcPayload=null;
+      if(firstX){
+        const t=await z.files[firstX].async('string');
+        const m=t.match(/\u200d([\u200b\u200c]+)\u200d/);
+        if(m){let bits=m[1].replace(/\u200b/g,'0').replace(/\u200c/g,'1');let s='';for(let i=0;i+8<=bits.length;i+=8)s+=String.fromCharCode(parseInt(bits.slice(i,i+8),2));try{zwcPayload=JSON.parse(atob(s.replace(/-/g,'+').replace(/_/g,'/')));}catch(e){}}
+      }
+      const id=get('book-trace-id'),qq=get('book-trace-qq'),fmt=get('book-trace-format'),sig=get('book-trace-sig'),ts=get('book-trace-ts');
+      if(!id&&!zwcPayload){$('vf-result').innerHTML='<div class="p-4 rounded-xl bg-rose-50 border border-rose-200 text-rose-800">❌ 未检出有效溯源指纹：该文件可能不是从鱼师傅打饭口领取的专属副本。</div>';return;}
+      const rec=ST.records.find(r=>r.id===(zwcPayload&&zwcPayload.r||id));
+      $('vf-result').innerHTML='<div class="p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 space-y-1.5"><div class="font-bold text-sm">✅ 溯源命中 · 这是本站签发的专属副本</div>'+
+        '<div>绑定 QQ：<b class="font-mono">'+(zwcPayload?.q||qq||'—')+'</b></div><div>发行版本：<b>'+(EDITIONS[zwcPayload?.f||fmt]?.name||(zwcPayload?.f||fmt||'—'))+'</b></div>'+
+        '<div>防伪签名：<b class="font-mono">'+(zwcPayload?.s||sig||'—')+'</b></div><div>签发编号：<b class="font-mono">'+(zwcPayload?.r||id||'—')+'</b></div>'+
+        (rec?'<div>对应台账：<b>'+esc(rec.book_title)+' · '+esc(rec.time)+'</b></div>':'')+
+        (ts?'<div class="text-[11px] opacity-75">签发时间：'+esc(new Date(+ts*1000).toLocaleString('zh-CN'))+'</div>':'')+'</div>';
+    }catch(err){$('vf-result').textContent='解析失败：'+err.message;}
+  };
+}
+
+// —— 初始化与轮询 ——
+async function refreshAll(){try{await loadPublic();if(ST.adminToken)await loadAdmin();}catch(e){toast(e.message,'error');}}
+(async function init(){
+  ST.token=sessionStorage.getItem('ysf_token')||'';ST.qq=sessionStorage.getItem('ysf_qq')||'';
+  ST.adminToken=sessionStorage.getItem('ysf_admin')||'';
+  document.querySelectorAll('a[href^="/api/"],a[href^="/_f/"]').forEach(el=>el.href=withSC(el.getAttribute('href')));
+  if(!ST.token){try{const r=JSON.parse(localStorage.getItem('ysf_remember')||'null');
+    if(r&&r.qq){$('login-qq').value=r.qq;}
+    if(r&&r.token&&r.qq&&(!r.ts||Date.now()-r.ts<30*86400000)){
+      ST.token=r.token;ST.qq=r.qq;sessionStorage.setItem('ysf_token',r.token);sessionStorage.setItem('ysf_qq',r.qq);
+    }}catch(e){}}
+  const params=new URLSearchParams(location.search);
+  try{
+    await loadPublic();
+    if(ST.token){try{await api('/api/auth/me');renderNav();showView('library');}catch(e){logout();}}
+    else renderNav();
+    if(params.get('admin')==='1'||ST.adminToken){openAdminLogin();}
+  }catch(e){toast('初始化失败：'+e.message,'error');setTimeout(()=>{loadPublic().then(()=>{renderNav();toast('连接已恢复');}).catch(()=>{});},2500);}
+  setInterval(async()=>{
+    if(document.hidden||!ST.token||$('library-view').classList.contains('hidden'))return;
+    try{await loadPublic();ST.annIdx=(ST.annIdx+1)%Math.max(1,ST.ann.length);renderAnnBar();}catch(e){}
+  },6000);
+})();
+</script>
+</body>
+<!-- INS_THEME_V1_20261230 -->
+</html>
+
+<!-- # TOKEN_CHANNEL_FIX_V1_20261230 -->
+
+<!-- # FULL_AUDIT_V2_20261230 -->
+
+<!-- # ALT_API_PATH_V1_20261230 -->
