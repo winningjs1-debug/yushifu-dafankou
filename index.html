@@ -419,6 +419,7 @@ function withSC(p){
   else if(p==='/api'||p.startsWith('/api/'))p='/_f'+p.slice(4);
   return SC?(p+(p.includes('?')?'&':'?')+'sharecode='+encodeURIComponent(SC)):p;
 }
+let SYNC_REV=null,SYNC_BUSY=false,SYNC_TIMER=null;
 async function api(path,opt={}){
   if((opt.method||'GET')==='GET')path+=(path.includes('?')?'&':'?')+'_t='+Date.now();
   const headers=Object.assign({},opt.headers||{});
@@ -435,7 +436,32 @@ async function api(path,opt={}){
     if(r.status===401&&opt.admin){ST.adminToken='';sessionStorage.removeItem('ysf_admin');try{document.cookie='ysf_token=; Path=/; Max-Age=0';}catch(e){}}
     throw new Error((d.error||('请求失败 '+r.status))+' ('+(opt.method||'GET')+' '+path+' '+r.status+')');
   }
+  if((opt.method||'GET')!=='GET'&&r.ok&&SYNC_TIMER)setTimeout(()=>syncTick(),200);
   return d;
+}
+async function syncTick(){
+  if(SYNC_BUSY||document.hidden)return;
+  SYNC_BUSY=true;
+  try{
+    const d=await api('/api/sync/rev');
+    const rev=Number(d.rev||0);
+    if(SYNC_REV!==null&&rev!==SYNC_REV){
+      await loadPublic();
+      if(ST.adminToken)await loadAdmin();
+    }
+    SYNC_REV=rev;
+  }catch(e){}finally{SYNC_BUSY=false;}
+}
+function startSyncLoop(){
+  if(SYNC_TIMER)return;
+  SYNC_REV=null;
+  syncTick().finally(()=>{SYNC_TIMER=setInterval(syncTick,4000);});
+}
+function coverBox(b,sizeCls,titleCls){
+  const bg='background:linear-gradient(150deg,'+esc(b.cover_color||'#D9603B')+',#2E211B)';
+  const img=b.cover_url?'<img src="'+esc(withSC(b.cover_url))+'" alt="'+esc(b.title||'')+'" class="absolute inset-0 w-full h-full object-cover" loading="lazy" onerror="this.remove()">':'';
+  const label=img?'':'<span class="relative z-10">'+esc((b.title||'').slice(0,10))+'</span>';
+  return '<div class="book-cover '+sizeCls+' rounded-xl shrink-0 flex items-end p-2 text-white font-serif font-bold '+titleCls+'" style="'+bg+'">'+img+label+'</div>';
 }
 function modal(html){
   $('modal-root').innerHTML='<div class="ins-modal-overlay" onclick="if(event.target===this)closeModal()"><div class="ins-modal">'+html+'</div></div>';
@@ -487,7 +513,7 @@ function renderBooks(){
   $('books-grid').innerHTML=list.length?list.map(b=>{
     const n=EF.filter(k=>b.editions&&b.editions[k]&&b.editions[k].ready).length;
     return '<div class="book-card p-4 flex gap-4 cursor-pointer" onclick="openUnlock(\''+b.id+'\')">'+
-      '<div class="book-cover w-16 h-24 sm:w-20 sm:h-28 rounded-xl shrink-0 flex items-end p-2 text-white font-serif font-bold text-xs leading-tight" style="background:linear-gradient(150deg,'+esc(b.cover_color||'#D9603B')+',#2E211B)"><span class="relative z-10">'+esc(b.title.slice(0,10))+'</span></div>'+
+      coverBox(b,'w-16 h-24 sm:w-20 sm:h-28','text-xs leading-tight')+
       '<div class="min-w-0 flex-1"><div class="flex items-start justify-between gap-2"><h4 class="font-serif font-bold text-ink text-sm sm:text-base leading-snug">'+esc(b.title)+'</h4>'+(b.pinned?'<span class="text-[10px] px-2 py-0.5 rounded-full bg-[#D9603B] text-[#FFF8ED] border border-ink font-bold shrink-0 -rotate-2">置顶</span>':'')+'</div>'+
       '<div class="text-[11px] text-muted mt-1">'+esc(b.author||'鱼师傅精选')+'</div>'+
       '<div class="flex flex-wrap gap-1.5 mt-2"><span class="tag">'+esc(b.price||'免费')+'</span><span class="tag">'+n+' 个设备版本</span>'+(b.categories||[]).map(c=>'<span class="tag">'+(ST.cats.find(x=>x.id===c)?.name||esc(c))+'</span>').join('')+'</div>'+
@@ -549,7 +575,7 @@ function openUnlock(id){
   ST.currentBook=b;
   modal(mhead('提取专属多版本 EPUB','请输入图书提取密码，并选择适合您阅读设备的版本')+
     '<div class="p-6 space-y-4">'+
-    '<div class="flex items-center gap-4 p-3.5 bg-paper rounded-2xl border border-borderwarm"><div class="book-cover w-12 h-16 rounded-lg shrink-0 flex items-end p-1.5 text-white font-serif font-bold text-sm" style="background:linear-gradient(150deg,'+esc(b.cover_color||'#D9603B')+',#2E211B)">'+esc(b.title.slice(0,4))+'</div><div class="min-w-0 flex-1"><h4 class="font-bold text-ink text-sm truncate">'+esc(b.title)+'</h4><p class="text-xs text-muted mt-0.5">'+esc(b.author||'')+'</p><div class="flex flex-wrap gap-1.5 mt-1.5"><span class="tag">'+esc(b.price||'免费')+'</span><span class="tag">EPUB 3.0 多设备适配</span><span id="unlocked-badge" class="hidden text-[11px] font-semibold bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-md">✓ 提取密码已验证</span></div></div></div>'+
+    '<div class="flex items-center gap-4 p-3.5 bg-paper rounded-2xl border border-borderwarm">'+coverBox(b,'w-12 h-16','text-sm')+'<div class="min-w-0 flex-1"><h4 class="font-bold text-ink text-sm truncate">'+esc(b.title)+'</h4><p class="text-xs text-muted mt-0.5">'+esc(b.author||'')+'</p><div class="flex flex-wrap gap-1.5 mt-1.5"><span class="tag">'+esc(b.price||'免费')+'</span><span class="tag">EPUB 3.0 多设备适配</span><span id="unlocked-badge" class="hidden text-[11px] font-semibold bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-md">✓ 提取密码已验证</span></div></div></div>'+
     (b.password_hint?'<div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900">💡 <b>密码提示：</b>'+esc(b.password_hint)+'</div>':'')+
     '<form id="unlock-form" class="flex gap-2"><input id="unlock-pwd" class="inp font-mono" placeholder="输入图书提取密码（区分大小写）" required><button class="btn btn-primary shrink-0" type="submit">验证解锁</button></form>'+
     '<div id="format-selector-box" class="hidden space-y-3"><div class="text-xs font-semibold text-ink">选择版本（每档独立下载配额）</div><div id="format-cards-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div></div>'+
@@ -782,7 +808,7 @@ async function delAnn(id){try{await api('/api/admin/announcements/delete',{metho
 function panelBooks(){
   const row=b=>{
     const slots=EF.map(k=>{const e=(b.editions||{})[k];return '<div class="flex items-center justify-between gap-2 px-2 py-1 rounded-lg bg-white border border-borderwarm/70 text-[11px]"><span>'+EDITIONS[k].name+'</span><span class="flex items-center gap-1">'+(e&&e.path?'<span class="text-emerald-700">✓ '+fmtSize(e.size)+'</span>':'<span class="text-muted">未上传</span>')+'<button class="text-amberbrand hover:underline" onclick="openUpload(\''+b.id+'\',\''+k+'\')">上传</button>'+(e&&e.path?'<button class="text-rose-600" onclick="delEdition(\''+b.id+'\',\''+k+'\')">✕</button>':'')+'</span></div>';}).join('');
-    return '<div class="p-4 rounded-2xl border border-borderwarm bg-white/80 flex flex-col md:flex-row gap-4"><div class="w-14 h-20 rounded-lg shrink-0 flex items-end p-1.5 text-white font-serif font-bold text-xs book-cover" style="background:linear-gradient(150deg,'+esc(b.cover_color||'#D9603B')+',#2E211B)">'+esc(b.title.slice(0,6))+'</div>'+
+    return '<div class="p-4 rounded-2xl border border-borderwarm bg-white/80 flex flex-col md:flex-row gap-4">'+coverBox(b,'w-14 h-20','text-xs')+
       '<div class="flex-1 min-w-0"><div class="flex flex-wrap items-center gap-2"><h4 class="font-serif font-bold text-ink text-sm">'+esc(b.title)+'</h4><span class="tag">'+esc(b.author||'')+'</span><span class="tag">密码：'+esc(b.password||'空')+'</span>'+(b.price?'<span class="tag">'+esc(b.price)+'</span>':'')+(b.visible?'<span class="tag !bg-emerald-100 !text-emerald-800">展示中</span>':'<span class="tag !bg-rose-100 !text-rose-800">已隐藏</span>')+'</div>'+
       (b.password_hint?'<div class="text-[11px] text-muted mt-1">💡 '+esc(b.password_hint)+'</div>':'')+
       '<div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 mt-2.5">'+slots+'</div></div>'+
@@ -935,10 +961,11 @@ async function refreshAll(){try{await loadPublic();if(ST.adminToken)await loadAd
     else renderNav();
     if(params.get('admin')==='1'||ST.adminToken){openAdminLogin();}
   }catch(e){toast('初始化失败：'+e.message,'error');setTimeout(()=>{loadPublic().then(()=>{renderNav();toast('连接已恢复');}).catch(()=>{});},2500);}
-  setInterval(async()=>{
-    if(document.hidden||!ST.token||$('library-view').classList.contains('hidden'))return;
-    try{await loadPublic();ST.annIdx=(ST.annIdx+1)%Math.max(1,ST.ann.length);renderAnnBar();}catch(e){}
+  setInterval(()=>{
+    if(document.hidden||!ST.ann.length||$('library-view').classList.contains('hidden'))return;
+    ST.annIdx=(ST.annIdx+1)%Math.max(1,ST.ann.length);renderAnnBar();
   },6000);
+  startSyncLoop();
 })();
 </script>
 </body>
@@ -950,3 +977,5 @@ async function refreshAll(){try{await loadPublic();if(ST.adminToken)await loadAd
 <!-- # FULL_AUDIT_V2_20261230 -->
 
 <!-- # ALT_API_PATH_V1_20261230 -->
+
+<!-- # COVER_SYNC_V1_20261231 -->
