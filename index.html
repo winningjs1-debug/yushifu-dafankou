@@ -146,11 +146,12 @@ button.tag:hover{transform:translate(-1px,-1px);box-shadow:2.5px 3px 0 rgba(46,3
 .book-cover::after{content:"";position:absolute;left:5px;top:0;bottom:0;width:1.5px;background:rgba(255,255,255,.42);pointer-events:none}
 @media(hover:hover){.book-card:hover .book-cover{transform:translateY(-3px) rotate(1.8deg);box-shadow:-7px 9px 0 rgba(46,33,27,.82)}}
 
-/* —— 四档设备版本配色 —— */
+/* —— 五档设备版本配色 —— */  /* REEDEN_EDITION_V1_20261230 */
 .ed-general{background:#D6ECE8!important;color:#1F5E59!important;border:1px solid rgba(31,94,89,.28)!important}
 .ed-kindle{background:#FCE9C2!important;color:#7A4A0A!important;border:1px solid rgba(122,74,10,.22)!important}
 .ed-kobo{background:#E4EDDA!important;color:#456136!important;border:1px solid rgba(69,97,54,.24)!important}
 .ed-duokan{background:#F9DFDC!important;color:#8C3A38!important;border:1px solid rgba(140,58,56,.24)!important}
+.ed-reeden{background:#E6DFF5!important;color:#5B4288!important;border:1px solid rgba(91,66,136,.24)!important}
 .ins-format-card{position:relative;border-radius:18px;border:1.75px solid var(--ink);padding:14px;background:var(--paper);
   box-shadow:3px 4px 0 rgba(46,33,27,.82);overflow:hidden}
 .ins-format-card::before{content:"";display:block;height:9px;margin:-14px -14px 12px;border-bottom:1.5px solid var(--ink)}
@@ -158,6 +159,7 @@ button.tag:hover{transform:translate(-1px,-1px);box-shadow:2.5px 3px 0 rgba(46,3
 .ins-format-card[data-ed="kindle"]::before{background:repeating-linear-gradient(90deg,#EAB64D 0 12px,#FFF9EE 12px 24px)}
 .ins-format-card[data-ed="kobo"]::before{background-color:#EDF3E3;background-image:radial-gradient(#9DB98A 1.7px,transparent 2px);background-size:9px 9px}
 .ins-format-card[data-ed="duokan"]::before{background:repeating-linear-gradient(45deg,#E7A6A6 0 8px,#FBE6E2 8px 16px)}
+.ins-format-card[data-ed="reeden"]::before{background:repeating-linear-gradient(135deg,#B8A5E0 0 10px,#FFF9EE 10px 20px)}
 
 /* —— 后台 —— */
 .ins-admin-head{position:relative;border-radius:24px;border:2px solid var(--ink);background:#33231C!important;color:#FFF3E2;
@@ -365,7 +367,7 @@ body .text-cyan-300{color:#F6C56B!important}
 <section id="admin-view" class="hidden animate-fade-in space-y-6">
   <div class="ins-admin-head">
     <div class="relative z-10 flex flex-wrap items-center justify-between gap-3">
-      <div><div class="text-[11px] font-mono tracking-widest text-[#F6C56B]">YUSHIFU DEVELOPER CONSOLE · 后厨止步</div><h2 class="font-serif font-bold text-xl sm:text-2xl text-[#FFF6E9] mt-1">鱼师傅打饭口 · 后台管理中心</h2><p class="text-[11px] text-[#E9D3BC] mt-1">书籍与四档 EPUB、自定义下载名、密码提示、出餐进度、公告与白名单一站管理</p></div>
+      <div><div class="text-[11px] font-mono tracking-widest text-[#F6C56B]">YUSHIFU DEVELOPER CONSOLE · 后厨止步</div><h2 class="font-serif font-bold text-xl sm:text-2xl text-[#FFF6E9] mt-1">鱼师傅打饭口 · 后台管理中心</h2><p class="text-[11px] text-[#E9D3BC] mt-1">书籍与五档 EPUB、自定义下载名、密码提示、出餐进度、公告与白名单一站管理</p></div>
       <div class="ins-admin-actions flex flex-wrap gap-2">
         <button class="btn btn-soft" onclick="openWhitelistImport()">📥 批量导入 QQ 白名单</button>
         <button class="btn btn-soft" onclick="openUniformQuota()">⚙ 统一修改次数/权限</button>
@@ -391,7 +393,8 @@ const EDITIONS={
   general:{name:'通用版',badge:'EPUB 3.0 通用',desc:'适用于 Apple Books、微信读书、静读天下等通用阅读器',bg:'ed-general'},
   kindle:{name:'Kindle 版',badge:'Kindle 优化',desc:'针对 Send to Kindle 与墨水屏优化边距与断行兼容性',bg:'ed-kindle'},
   kobo:{name:'Kobo 版',badge:'Kobo / KePub',desc:'针对 Kobo 阅读器分页引擎与字体渲染深度调优',bg:'ed-kobo'},
-  duokan:{name:'多看版',badge:'多看阅读专版',desc:'针对多看阅读器首行缩进、字距与排版样式定制优化',bg:'ed-duokan'}
+  duokan:{name:'多看版',badge:'多看阅读专版',desc:'针对多看阅读器首行缩进、字距与排版样式定制优化',bg:'ed-duokan'},
+  reeden:{name:'Reeden 版',badge:'Reeden 优化',desc:'针对 Reeden 阅读器排版引擎与翻页体验定制优化',bg:'ed-reeden'}
 };
 const EF=Object.keys(EDITIONS);
 const ST={token:'',adminToken:'',qq:'',meta:{},books:[],cats:[],cakes:{done:[],todo:[]},ann:[],banners:[],records:[],recs:[],users:{},wl:{},quotas:{},adminQuotas:{},adminBooks:[],adminCakes:[],adminCats:[],adminBanners:[],adminAnn:[],adminTab:'dashboard',filter:'',currentBook:null,quotasBook:{},annIdx:0};
@@ -691,7 +694,7 @@ async function dlCsv(e){e.preventDefault();if(!ST.adminToken){toast('请先解�
     const blob=await r.blob(),url=URL.createObjectURL(blob),a=document.createElement('a');
     a.href=url;a.download='鱼师傅打饭口台账.csv';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),3000);}
   catch(err){toast(err.message,'error');}return false;}
-const ADMIN_TABS=[['dashboard','📊 总览与设置'],['whitelist','👥 QQ 白名单'],['cakes','🍚 出餐进度板'],['categories','🏷️ 分类标签'],['banners','🖼️ 顶端图片'],['announcements','📢 顶部公告'],['books','📚 书目与四档版本'],['quotas','🎟️ 下载次数权限'],['records','🧾 下载与防伪台账'],['recommendations','💬 推荐留言'],['verifier','🔍 本地防伪验伪器']];
+const ADMIN_TABS=[['dashboard','📊 总览与设置'],['whitelist','👥 QQ 白名单'],['cakes','🍚 出餐进度板'],['categories','🏷️ 分类标签'],['banners','🖼️ 顶端图片'],['announcements','📢 顶部公告'],['books','📚 书目与五档版本'],['quotas','🎟️ 下载次数权限'],['records','🧾 下载与防伪台账'],['recommendations','💬 推荐留言'],['verifier','🔍 本地防伪验伪器']];
 async function loadAdmin(){
   const [dash,wl,cakes,cats,banners,ann,books,q,recs,rec]=await Promise.all([
     api('/api/admin/dashboard',{admin:1}),api('/api/admin/whitelist',{admin:1}),api('/api/admin/cakes',{admin:1}),
@@ -785,12 +788,12 @@ function panelBooks(){
       '<div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 mt-2.5">'+slots+'</div></div>'+
       '<div class="flex md:flex-col gap-1.5 shrink-0"><button class="btn btn-soft !min-h-[32px]" onclick="openBookEdit(\''+b.id+'\')">编辑</button><button class="btn btn-ghost !min-h-[32px]" onclick="togglePin(\''+b.id+'\','+(!b.pinned)+')">'+(b.pinned?'取消置顶':'置顶')+'</button><button class="btn btn-danger !min-h-[32px]" onclick="delBook(\''+b.id+'\')">删除</button></div></div>';
   };
-  $('admin-panel').innerHTML=adminCard('📚 网站展示书籍与四档 EPUB 书库管理','支持一键置顶、修改价格与密码提示、分别上传与删除四档设备版本',
+  $('admin-panel').innerHTML=adminCard('📚 网站展示书籍与五档 EPUB 书库管理','支持一键置顶、修改价格与密码提示、分别上传与删除五档设备版本',
     '<button class="btn btn-primary mb-4" onclick="openBookEdit(\'\')">+ 添加书籍 & 上传多版本 EPUB</button><div class="space-y-3">'+(ST.adminBooks.map(row).join('')||'<div class="text-center py-8 text-xs text-muted">还没有书目，点上方按钮添加第一本</div>')+'</div>');
 }
 function openBookEdit(id){
   const b=ST.adminBooks.find(x=>x.id===id)||{title:'',author:'',desc:'',cover_color:'#D9603B',categories:[],password:'',password_hint:'',price:'免费',visible:true,pinned:false,weight:0};
-  modal(mhead(id?'✏️ 编辑书籍':'📖 添加新书','保存后可分别为通用 / Kindle / Kobo / 多看四档上传 EPUB')+
+  modal(mhead(id?'✏️ 编辑书籍':'📖 添加新书','保存后可分别为通用 / Kindle / Kobo / 多看 / Reeden 五档上传 EPUB')+
     '<div class="p-6 space-y-3"><div class="grid grid-cols-1 sm:grid-cols-2 gap-3">'+
     '<div><label class="text-xs font-semibold text-ink">书名 *</label><input id="bk-title" class="inp mt-1" value="'+esc(b.title)+'"></div>'+
     '<div><label class="text-xs font-semibold text-ink">作者</label><input id="bk-author" class="inp mt-1" value="'+esc(b.author||'')+'"></div>'+
@@ -806,11 +809,11 @@ function openBookEdit(id){
 async function saveBook(id){
   const cats=ST.adminCats.filter(c=>$('bk-cat-'+c.id)?.checked).map(c=>c.id);
   try{const d=await api('/api/admin/books',{method:'POST',admin:1,json:{id,title:$('bk-title').value.trim(),author:$('bk-author').value.trim(),password:$('bk-pwd').value.trim(),password_hint:$('bk-hint').value.trim(),price:$('bk-price').value.trim(),cover_color:$('bk-color').value,desc:$('bk-desc').value.trim(),categories:cats,visible:$('bk-vis').checked,pinned:$('bk-pin').checked,weight:+$('bk-w').value}});
-    closeModal();toast('书籍已保存，现在可以上传四档 EPUB');await loadAdmin();await loadPublic();
+    closeModal();toast('书籍已保存，现在可以上传五档 EPUB');await loadAdmin();await loadPublic();
     if(!id)openUpload(d.book.id,'general');}
   catch(e){toast(e.message,'error');}
 }
-async function delBook(id){if(!confirm('删除这本书及其四档 EPUB 文件？'))return;try{await api('/api/admin/books/delete',{method:'POST',admin:1,json:{id}});await loadAdmin();await loadPublic();toast('已删除');}catch(e){toast(e.message,'error');}}
+async function delBook(id){if(!confirm('删除这本书及其五档 EPUB 文件？'))return;try{await api('/api/admin/books/delete',{method:'POST',admin:1,json:{id}});await loadAdmin();await loadPublic();toast('已删除');}catch(e){toast(e.message,'error');}}
 async function togglePin(id,v){try{const b=ST.adminBooks.find(x=>x.id===id);await api('/api/admin/books',{method:'POST',admin:1,json:Object.assign({},b,{pinned:v})});await loadAdmin();await loadPublic();}catch(e){toast(e.message,'error');}}
 async function delEdition(id,fmt){if(!confirm('删除该设备版本的 EPUB 文件？'))return;try{await api('/api/admin/books/edition-delete',{method:'POST',admin:1,json:{id,format:fmt}});await loadAdmin();await loadPublic();}catch(e){toast(e.message,'error');}}
 function openUpload(bookId,fmt){
