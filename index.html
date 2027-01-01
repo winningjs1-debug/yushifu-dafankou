@@ -361,6 +361,11 @@ body .text-cyan-300{color:#F6C56B!important}
     <div id="library-category-tabs" class="relative z-10 flex flex-wrap gap-2 mt-6"></div>
     <div id="books-grid" class="relative z-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mt-5"></div>
   </div>
+  <!-- ADMIN_ENTRY_LIB_V1_20270101：已登录状态也能进入后台，不必先退出 -->
+  <div class="pt-2 pb-4 flex flex-wrap items-center justify-between gap-2 text-[11px] text-muted">
+    <span>鱼师傅打饭口 · 多版本 EPUB 分发</span>
+    <button type="button" onclick="openAdminLogin()" class="hover:text-amberbrand font-semibold">后厨止步 →</button>
+  </div>
 </section>
 
 <!-- ============ ADMIN VIEW ============ -->
@@ -397,7 +402,7 @@ const EDITIONS={
   reeden:{name:'Reeden 版',badge:'Reeden 优化',desc:'针对 Reeden 阅读器排版引擎与翻页体验定制优化',bg:'ed-reeden'}
 };
 const EF=Object.keys(EDITIONS);
-const ST={token:'',adminToken:'',qq:'',meta:{},books:[],cats:[],cakes:{done:[],todo:[]},ann:[],banners:[],records:[],recs:[],users:{},wl:{},quotas:{},adminQuotas:{},adminBooks:[],adminCakes:[],adminCats:[],adminBanners:[],adminAnn:[],adminTab:'dashboard',filter:'',currentBook:null,quotasBook:{},annIdx:0};
+const ST={token:'',adminToken:'',qq:'',meta:{},books:[],cats:[],cakes:{done:[],todo:[]},ann:[],banners:[],records:[],recs:[],users:{},wl:{},quotas:{},adminQuotas:{},adminBooks:[],adminCakes:[],adminCats:[],adminBanners:[],adminAnn:[],adminTab:'dashboard',filter:'',currentBook:null,quotasBook:{},annIdx:0,dlBusy:false};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmtSize=n=>n>1048576?(n/1048576).toFixed(1)+' MB':(n/1024||0).toFixed(0)+' KB';
@@ -419,6 +424,16 @@ function withSC(p){
   else if(p==='/api'||p.startsWith('/api/'))p='/_f'+p.slice(4);
   return SC?(p+(p.includes('?')?'&':'?')+'sharecode='+encodeURIComponent(SC)):p;
 }
+/* RESILIENCE_V1_20270101：封面偶发 404 自动重试，避免直接消失 */
+function coverRetry(img){
+  try{
+    const n=Number(img.getAttribute('data-rt')||0);
+    if(n>=2){img.remove();return;}
+    img.setAttribute('data-rt',String(n+1));
+    const u=String(img.src||'').split('&_rt=')[0];
+    setTimeout(()=>{if(img.isConnected)img.src=u+(u.includes('?')?'&':'?')+'_rt='+Date.now();},400+n*800);
+  }catch(e){try{img.remove();}catch(_){}}
+}
 let SYNC_REV=null,SYNC_BUSY=false,SYNC_TIMER=null,SYNC_STARTED=false,SYNC_FAIL=0,SYNC_DEFER=false;
 let PUB_AT=0,ADM_AT=0,PUB_LOADING=false,ADM_LOADING=false,SYNC_TOUCH=Date.now();
 const SYNC_FAST_MS=5000,SYNC_IDLE_MS=15000,SYNC_HIDDEN_MS=30000;
@@ -434,21 +449,36 @@ async function api(path,opt={}){
   }
   if(opt.json!==undefined){headers['Content-Type']='application/json';opt.body=JSON.stringify(opt.json);}
   const ms=opt.timeout||(method==='GET'?15000:120000);
-  let ctl=null,timer=null;
-  try{ctl=new AbortController();}catch(e){}
-  const init={method,headers,body:opt.body};
-  if(opt.signal)init.signal=opt.signal;
-  else if(ctl){init.signal=ctl.signal;timer=setTimeout(()=>{try{ctl.abort();}catch(e){}},ms);}
-  let r;
-  try{r=await fetch(withSC(path),init);}
-  catch(e){
-    if(e&&(e.name==='AbortError'||String(e.message||'').indexOf('abort')>=0))throw new Error('请求超时，请检查网络 ('+method+' '+path+')');
-    throw e;
+  /* RESILIENCE_V1_20270101：托管网关偶发 404/502 时，安全 GET 自动重试一次 */
+  let r=null;
+  for(let att=0;att<2;att++){
+    let aCtl=null,aTimer=null;
+    try{aCtl=new AbortController();}catch(e){}
+    const aInit={method,headers,body:opt.body};
+    if(opt.signal)aInit.signal=opt.signal;
+    else if(aCtl){aInit.signal=aCtl.signal;aTimer=setTimeout(()=>{try{aCtl.abort();}catch(e){}},ms);}
+    try{r=await fetch(withSC(path),aInit);}
+    catch(e){
+      if(aTimer)clearTimeout(aTimer);
+      if(e&&(e.name==='AbortError'||String(e.message||'').indexOf('abort')>=0))throw new Error('请求超时，请检查网络 ('+method+' '+path+')');
+      if(att===0&&method==='GET'){await new Promise(res=>setTimeout(res,350));continue;}
+      throw e;
+    }
+    if(aTimer)clearTimeout(aTimer);
+    if(method==='GET'&&att===0&&(r.status===404||r.status===502||r.status===503||r.status===504)){
+      await new Promise(res=>setTimeout(res,350));continue;
+    }
+    break;
   }
-  finally{if(timer)clearTimeout(timer);}
   let d={};try{d=await r.json()}catch(e){}
   if(!r.ok){
     if(r.status===401&&opt.admin){ST.adminToken='';sessionStorage.removeItem('ysf_admin');try{document.cookie='ysf_token=; Path=/; Max-Age=0';}catch(e){}}
+    /* HARDEN_DL_V1_20270101：普通登录态失效时同步清理，避免刷新后仍带坏令牌反复 401 */
+    if(r.status===401&&!opt.admin&&!opt.keepAuth){
+      ST.token='';sessionStorage.removeItem('ysf_token');
+      try{localStorage.removeItem('ysf_remember');document.cookie='ysf_token=; Path=/; Max-Age=0';}catch(e){}
+      toast('登录状态已过期，请重新登录','error');
+    }
     throw new Error((d.error||('请求失败 '+r.status))+' ('+method+' '+path+' '+r.status+')');
   }
   if(method!=='GET'&&r.ok){
@@ -527,7 +557,7 @@ function startSyncLoop(){
 }
 function coverBox(b,sizeCls,titleCls){
   const bg='background:linear-gradient(150deg,'+esc(b.cover_color||'#D9603B')+',#2E211B)';
-  const img=b.cover_url?'<img src="'+esc(withSC(b.cover_url))+'" alt="'+esc(b.title||'')+'" class="absolute inset-0 w-full h-full object-cover" loading="lazy" onerror="this.remove()">':'';
+  const img=b.cover_url?'<img src="'+esc(withSC(b.cover_url))+'" alt="'+esc(b.title||'')+'" class="absolute inset-0 w-full h-full object-cover" loading="lazy" onerror="coverRetry(this)">':'';
   const label=img?'':'<span class="relative z-10">'+esc((b.title||'').slice(0,10))+'</span>';
   return '<div class="book-cover '+sizeCls+' rounded-xl shrink-0 flex items-end p-2 text-white font-serif font-bold '+titleCls+'" style="'+bg+'">'+img+label+'</div>';
 }
@@ -675,6 +705,9 @@ function renderFormatCards(){
 async function startDownload(fmt){
   const b=ST.currentBook,box=$('download-progress-box');
   if(!ST.token){toast('登录状态已过期，请重新登录后再领取','error');return;}
+  /* HARDEN_DL_V1_20270101：防止连点重复建任务、白扣双份次数 */
+  if(ST.dlBusy){toast('正在领取中，请不要重复点击','info');return;}
+  ST.dlBusy=true;
   box.classList.remove('hidden');$('dl-bar').style.width='10%';$('dl-msg').textContent='正在提交打饭任务…';
   let r=null,t=null;
   try{
@@ -692,8 +725,14 @@ async function startDownload(fmt){
         $('dl-bar').style.width='60%';
         $('dl-msg').textContent='✅ 已就绪，正在安全下载 '+(t.file_name||'')+'（约 '+est+'），请稍候…';
         let resp;
+        const dlHeaders={'X-Ysf-Token':ST.token,'Authorization':'Bearer '+ST.token};
         try{
-          resp=await fetch(dlUrl,{headers:{'X-Ysf-Token':ST.token,'Authorization':'Bearer '+ST.token},cache:'no-store'});
+          resp=await fetch(dlUrl,{headers:dlHeaders,cache:'no-store'});
+          /* RESILIENCE_V1_20270101：同一任务瞬时失败重试，不重新建任务、不重复扣次数 */
+          if(!resp.ok&&(resp.status===404||resp.status===502||resp.status===503||resp.status===504)){
+            await new Promise(res=>setTimeout(res,500));
+            resp=await fetch(dlUrl,{headers:dlHeaders,cache:'no-store'});
+          }
         }catch(de){
           throw new Error('下载网络中断，请点击「改用浏览器直接下载」重试：'+(de&&de.message?de.message:''));
         }
@@ -730,7 +769,7 @@ async function startDownload(fmt){
       $('dl-msg').appendChild(document.createElement('br'));
       $('dl-msg').appendChild(btn);
     }
-  }
+  }finally{ST.dlBusy=false;}
 }
 function outname(title,fmt,qq){const base=String(title||'未命名').replace(/[\\/:*?"<>|\s]+/g,'_').slice(0,38);return '【鱼师傅】'+base+' · '+EDITIONS[fmt].name+' · QQ'+qq+'.epub';}
 
@@ -1093,3 +1132,9 @@ async function refreshAll(){try{await loadPublic();if(ST.adminToken)await loadAd
 <!-- # SYNC_HARDEN_V2_20261231 -->
 
 <!-- DL_TOKEN_FIX_V1_20270101 -->
+
+<!-- HARDEN_DL_V1_20270101 -->
+
+<!-- RESILIENCE_V1_20270101 -->
+
+<!-- ADMIN_ENTRY_LIB_V1_20270101 -->
