@@ -702,6 +702,95 @@ function renderFormatCards(){
       '<button class="btn '+(can?'btn-primary':'btn-ghost')+'" '+(can?'':'disabled')+' onclick="startDownload(\''+k+'\')">📥 领取</button></div></div>';
   }).join('');
 }
+/* DL_NATIVE_V1_20270101：手机自带浏览器下载优化
+   1) 服务端为已完成任务签发一次性 ?key= 直链：原生下载不进 JS 内存、不依赖跨站令牌；
+   2) 「点此保存到手机」由真实用户手势触发，解决手机 WebView 拦截异步自动下载；
+   3) 双兜底：复制下载链接到浏览器地址栏、2MB 分片带鉴权逐片读取。 */
+function dlNative(url){
+  const a=document.createElement('a');
+  a.href=url;a.style.display='none';
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(function(){try{a.remove();}catch(_){}},3000);
+}
+function dlCopyFallback(url,done){
+  const ta=document.createElement('textarea');ta.value=url;
+  ta.style.position='fixed';ta.style.opacity='0';
+  document.body.appendChild(ta);ta.select();
+  try{document.execCommand('copy');done();}catch(_){prompt('请长按复制下载链接：',url);}
+  ta.remove();
+}
+function dlCopyLink(url){
+  const done=function(){toast('下载链接已复制，请粘贴到浏览器地址栏打开','info');};
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(url).then(done).catch(function(){dlCopyFallback(url,done);});
+  }else dlCopyFallback(url,done);
+}
+function saveDlBlob(blob,fileName){
+  if(blob.size<1024)throw new Error('文件异常，请重试');
+  const url=URL.createObjectURL(blob),a=document.createElement('a');
+  a.href=url;a.download=fileName||'领取的书籍.epub';
+  document.body.appendChild(a);a.click();a.remove();
+  setTimeout(function(){try{URL.revokeObjectURL(url);}catch(_){}},60000);
+}
+async function dlChunked(taskId,fileName,onProgress){
+  const CHUNK=2*1024*1024;
+  const headers={'X-Ysf-Token':ST.token,'Authorization':'Bearer '+ST.token};
+  const base=withSC('/api/download/'+taskId);
+  let total=0;
+  try{
+    const probe=await fetch(base,{headers:Object.assign({},headers,{'Range':'bytes=0-0'}),cache:'no-store'});
+    const m=/\/(\d+)$/.exec(probe.headers.get('Content-Range')||'');
+    if(probe.ok&&m)total=parseInt(m[1],10);
+  }catch(_){}
+  if(!total){
+    const r=await fetch(base,{headers:headers,cache:'no-store'});
+    if(!r.ok)throw new Error('HTTP '+r.status);
+    return saveDlBlob(await r.blob(),fileName);
+  }
+  const parts=[];
+  for(let start=0;start<total;start+=CHUNK){
+    const end=Math.min(start+CHUNK-1,total-1);
+    let buf=null,lastErr=null;
+    for(let k=0;k<3;k++){
+      try{
+        const rr=await fetch(base,{headers:Object.assign({},headers,{'Range':'bytes='+start+'-'+end}),cache:'no-store'});
+        if(!rr.ok)throw new Error('HTTP '+rr.status);
+        buf=await rr.arrayBuffer();
+        if(buf.byteLength!==end-start+1)throw new Error('分片不完整');
+        break;
+      }catch(e){lastErr=e;if(k===2)throw e;await new Promise(function(res){setTimeout(res,600*(k+1));});}
+    }
+    if(!buf)throw lastErr||new Error('分片读取失败');
+    parts.push(buf);
+    onProgress((end+1)/total,'正在分片安全读取… '+fmtSize(end+1)+' / '+fmtSize(total));
+  }
+  return saveDlBlob(new Blob(parts,{type:'application/epub+zip'}),fileName);
+}
+function dlShowActions(taskId,dlUrl,fileName,est){
+  const box=$('download-progress-box'),msg=$('dl-msg');
+  box.classList.remove('hidden');$('dl-bar').style.width='100%';
+  msg.innerHTML='';
+  const line=document.createElement('div');line.textContent='✅ 打饭完成：'+(fileName||'领取的书籍.epub')+'（约 '+est+'）';
+  const tip=document.createElement('div');tip.className='text-[11px] text-muted mt-1';
+  tip.textContent='若未自动开始下载，请点下方「保存到手机」；手机自带浏览器推荐直接点此按钮';
+  const row=document.createElement('div');row.className='flex flex-wrap gap-2 mt-2';
+  const b1=document.createElement('button');b1.type='button';b1.className='btn btn-primary';b1.textContent='📥 保存到手机';
+  b1.onclick=function(){dlNative(dlUrl);toast('已唤起浏览器下载，请查看通知栏或下载管理','info');};
+  const b2=document.createElement('button');b2.type='button';b2.className='btn btn-soft';b2.textContent='🔗 复制下载链接';
+  b2.onclick=function(){dlCopyLink(dlUrl);};
+  const b3=document.createElement('button');b3.type='button';b3.className='btn btn-ghost';b3.textContent='🛟 分片安全读取';
+  b3.onclick=function(){
+    b3.disabled=true;b3.textContent='分片读取中…';
+    dlChunked(taskId,fileName,function(pct,txt){$('dl-bar').style.width=(60+pct*40)+'%';$('dl-msg').textContent=txt;})
+      .then(function(){b3.disabled=false;b3.textContent='🛟 再次分片保存';$('dl-bar').style.width='100%';$('dl-msg').textContent='✅ 分片读取已保存：'+fileName;})
+      .catch(function(e){b3.disabled=false;b3.textContent='🛟 重试分片读取';toast('分片读取失败：'+(e&&e.message?e.message:''),'error');});
+  };
+  row.appendChild(b1);row.appendChild(b2);row.appendChild(b3);
+  msg.appendChild(line);msg.appendChild(tip);msg.appendChild(row);
+  /* 桌面端自动触发一次；手机 WebView 若拦截，仍以上方手势按钮为准 */
+  setTimeout(function(){try{dlNative(dlUrl);}catch(_){}},120);
+}
 async function startDownload(fmt){
   const b=ST.currentBook,box=$('download-progress-box');
   if(!ST.token){toast('登录状态已过期，请重新登录后再领取','error');return;}
@@ -713,61 +802,46 @@ async function startDownload(fmt){
   try{
     r=await api('/api/tasks/create',{method:'POST',json:{bookId:b.id,format:fmt,password:$('unlock-pwd').value.trim(),downloadFileName:outname(b.title,fmt,ST.qq)}});
     $('dl-bar').style.width='35%';
-    for(let i=0;i<90;i++){
-      await new Promise(res=>setTimeout(res,400));
-      t=await api('/api/tasks/'+r.taskId);
-      $('dl-bar').style.width=t.progress+'%';$('dl-msg').textContent=t.message;
+    for(let i=0;i<120;i++){
+      await new Promise(function(res){setTimeout(res,400);});
+      /* DL_NATIVE_V1_20270101：轮询瞬时失败自动重试，避免手机弱网误报 */
+      for(let q=0;q<3;q++){
+        try{t=await api('/api/tasks/'+r.taskId);break;}
+        catch(qe){if(q===2)throw qe;await new Promise(function(res){setTimeout(res,400);});}
+      }
+      $('dl-bar').style.width=Math.max(35,Math.min(95,t.progress||35))+'%';
+      $('dl-msg').textContent=t.message||'正在打饭…';
       if(t.status==='done'){
-        /* DL_TOKEN_FIX_V1_20270101：独立 API 域与静态页不同源，原生 <a> 不会带 Authorization/Cookie，
-           必须用 fetch 显式携带登录令牌取文件，再以 blob 触发本地保存，避免跳到 API 域空白页。 */
-        const dlUrl=withSC('/api/download/'+r.taskId);
+        const dlUrl=withSC(t.download_url||('/api/download/'+r.taskId+'?token='+encodeURIComponent(ST.token)));
         const est=fmtSize((((ST.currentBook.editions||{})[fmt])||{}).size||0);
-        $('dl-bar').style.width='60%';
-        $('dl-msg').textContent='✅ 已就绪，正在安全下载 '+(t.file_name||'')+'（约 '+est+'），请稍候…';
-        let resp;
-        const dlHeaders={'X-Ysf-Token':ST.token,'Authorization':'Bearer '+ST.token};
-        try{
-          resp=await fetch(dlUrl,{headers:dlHeaders,cache:'no-store'});
-          /* RESILIENCE_V1_20270101：同一任务瞬时失败重试，不重新建任务、不重复扣次数 */
-          if(!resp.ok&&(resp.status===404||resp.status===502||resp.status===503||resp.status===504)){
-            await new Promise(res=>setTimeout(res,500));
-            resp=await fetch(dlUrl,{headers:dlHeaders,cache:'no-store'});
-          }
-        }catch(de){
-          throw new Error('下载网络中断，请点击「改用浏览器直接下载」重试：'+(de&&de.message?de.message:''));
-        }
-        if(!resp.ok){
-          let em='';try{em=(await resp.json()).error||'';}catch(_){}
-          if(resp.status===401)em=em||'登录状态已过期';
-          throw new Error('下载未完成：'+(em||('HTTP '+resp.status)));
-        }
-        const blob=await resp.blob();
-        if(blob.size<1024)throw new Error('下载文件异常，请重试');
-        const objUrl=URL.createObjectURL(blob);
-        const a=document.createElement('a');a.href=objUrl;a.download=t.file_name||r.file_name||'领取的书籍.epub';
-        document.body.appendChild(a);a.click();a.remove();
-        setTimeout(()=>{try{URL.revokeObjectURL(objUrl);}catch(_){}},60000);
-        $('dl-bar').style.width='100%';
-        $('dl-msg').textContent='✅ 下载已开始：'+(t.file_name||'');
+        dlShowActions(r.taskId,dlUrl,t.file_name||r.file_name||'领取的书籍.epub',est);
         toast('领取成功，已写入防伪溯源指纹');
-        const q=await api('/api/books/'+encodeURIComponent(b.id)+'/quotas',{method:'POST',json:{password:$('unlock-pwd').value.trim()}});
-        ST.quotasBook=q.quotas;renderFormatCards();
+        try{
+          const q=await api('/api/books/'+encodeURIComponent(b.id)+'/quotas',{method:'POST',json:{password:$('unlock-pwd').value.trim()}});
+          ST.quotasBook=q.quotas;renderFormatCards();
+        }catch(_){}
         break;
       }
       if(t.status==='error')throw new Error(t.message);
     }
+    if(!t||t.status!=='done')throw new Error('打饭超时，请稍后重试（次数未扣除）');
   }catch(err){
     $('dl-msg').textContent='⚠ '+err.message;
     toast(err.message,'error');
-    /* 兜底：若 API 网关已开启 token 直链，可调用浏览器原生下载，绕开 blob 内存限制 */
+    /* 兜底：复用同一任务，不重新建任务、不重复扣次数 */
     if(ST.token&&r&&r.taskId){
-      const fb=withSC('/api/download/'+r.taskId);
-      const u=fb+(fb.includes('?')?'&':'?')+'token='+encodeURIComponent(ST.token);
+      const dlUrl=withSC((t&&t.download_url)||('/api/download/'+r.taskId+'?token='+encodeURIComponent(ST.token)));
       const btn=document.createElement('button');
       btn.type='button';btn.className='btn btn-primary mt-2';btn.textContent='改用浏览器直接下载';
-      btn.onclick=function(){const a=document.createElement('a');a.href=u;a.download=t&&t.file_name||'';document.body.appendChild(a);a.click();a.remove();};
+      btn.onclick=function(){dlNative(dlUrl);toast('已唤起浏览器下载，请查看通知栏或下载管理','info');};
+      const cp=document.createElement('button');
+      cp.type='button';cp.className='btn btn-soft mt-2 ml-2';cp.textContent='复制下载链接';
+      cp.onclick=function(){dlCopyLink(dlUrl);};
+      const ck=document.createElement('button');
+      ck.type='button';ck.className='btn btn-ghost mt-2 ml-2';ck.textContent='分片安全读取';
+      ck.onclick=function(){ck.disabled=true;ck.textContent='读取中…';dlChunked(r.taskId,r.file_name||'领取的书籍.epub',function(pct,txt){$('dl-bar').style.width=(60+pct*40)+'%';$('dl-msg').textContent=txt;}).catch(function(e){ck.disabled=false;ck.textContent='分片安全读取';toast('分片读取失败：'+(e&&e.message?e.message:''),'error');});};
       $('dl-msg').appendChild(document.createElement('br'));
-      $('dl-msg').appendChild(btn);
+      $('dl-msg').appendChild(btn);$('dl-msg').appendChild(cp);$('dl-msg').appendChild(ck);
     }
   }finally{ST.dlBusy=false;}
 }
@@ -1216,6 +1290,7 @@ async function checkWhitelistApply(){
 
 <!-- # SYNC_HARDEN_V2_20261231 -->
 
+<!-- DL_NATIVE_V1_20270101 -->
 <!-- DL_TOKEN_FIX_V1_20270101 -->
 
 <!-- HARDEN_DL_V1_20270101 -->
