@@ -414,10 +414,28 @@ function toast(msg,type='ok'){
   $('toast-container').appendChild(el);
   setTimeout(()=>el.remove(),3800);
 }
-const SC=new URLSearchParams(location.search).get('sharecode')||'';
-// 参考 www.yangforevanonly.cn 运行模式：静态前端 + 独立 API 域
-// 留空=当前托管平台 /_f 前缀；独立 API 域时填 'https://api.你的域名/api'
-const API_BASE='https://api.fishsso.dpdns.org/api';
+const SC=new URLSearchParams(location.search).get('sharecode')||'XIRRIALLWI';
+/* API_CHANNEL_V1_20270101：静态前端 + 双接口通道容灾
+   默认走托管后端 /_f 直连（已验证 CORS 与 X-Ysf-Token 透传）；
+   若独立 Cloudflare API 域解封且托管波动，403/网关封禁时自动切换并记住通道。 */
+const API_CHANNELS=[
+  'https://yushifu-dafankou.app.workbuddy.host/_f',
+  'https://api.fishsso.dpdns.org/api'
+];
+let API_IDX=0,API_LAST_SWITCH=0;
+try{API_IDX=Math.max(0,Math.min(API_CHANNELS.length-1,Number(localStorage.getItem('ysf_api_ch')||0)));}catch(e){}
+let API_BASE=API_CHANNELS[API_IDX];
+function setApiChannel(i){
+  API_IDX=((i%API_CHANNELS.length)+API_CHANNELS.length)%API_CHANNELS.length;
+  API_BASE=API_CHANNELS[API_IDX];
+  API_LAST_SWITCH=Date.now();
+  try{localStorage.setItem('ysf_api_ch',String(API_IDX));}catch(e){}
+}
+function apiFailover(){
+  setApiChannel(API_IDX+1);
+  toast('接口通道已自动切换，正在恢复连接…','info');
+  try{if(typeof loadPublic==='function')loadPublic();}catch(e){}
+}
 function withSC(p){
   if(/^https?:\/\//.test(p))return SC?(p+(p.includes('?')?'&':'?')+'sharecode='+encodeURIComponent(SC)):p;
   if(API_BASE&&(p==='/api'||p.startsWith('/api/')))p=API_BASE+p.slice(4);
@@ -1098,9 +1116,32 @@ async function doUpload(bookId,fmt){
 function panelQuotas(){
   const q=ST.adminQuotas.quotas;
   const rows=Object.keys(q).map(k=>{const [qq,bid]=k.split('|'),b=ST.adminBooks.find(x=>x.id===bid),cfg=q[k];
-    return '<tr class="border-b border-borderwarm/60"><td class="py-2 font-mono">'+esc(qq)+'</td><td>'+esc(b?b.title:bid)+'</td><td class="font-mono">'+(cfg.default_max||ST.adminQuotas.default_quota)+'</td><td>'+(cfg.allowed===false?'<span class="text-rose-700">禁用</span>':'<span class="text-emerald-700">允许</span>')+'</td><td><button class="btn btn-soft !min-h-[28px] !py-1" onclick="openUserQuota(\''+esc(qq)+'\',\''+esc(bid)+'\')">单独管理</button></td></tr>';});
-  $('admin-panel').innerHTML=adminCard('🎟️ 登录者身份与各版本下载次数权限管理','默认每位读者对每本书各版本拥有 5 次下载配额，支持统一或单独修改',
-    '<button class="btn btn-primary mb-4" onclick="openUniformQuota()">⚙ 统一设置次数 / 权限</button><div class="overflow-x-auto"><table class="w-full text-xs"><thead><tr class="text-left text-muted border-b border-borderwarm"><th>用户 QQ</th><th>书籍</th><th>默认上限</th><th>权限</th><th>操作</th></tr></thead><tbody>'+(rows.join('')||'<tr><td colspan="5" class="py-6 text-center text-muted">暂无单独配额记录（全部使用默认 '+esc(ST.adminQuotas.default_quota)+' 次）</td></tr>')+'</tbody></table></div>');
+    return '<tr class="border-b border-borderwarm/60"><td class="py-2 font-mono">'+esc(qq)+'</td><td>'+esc(b?b.title:bid)+'</td><td class="font-mono">'+(cfg.default_max||ST.adminQuotas.default_quota)+'</td><td>'+(cfg.allowed===false?'<span class="text-rose-700">禁用</span>':'<span class="text-emerald-700">允许</span>')+'</td><td class="flex flex-wrap gap-1"><button class="btn btn-soft !min-h-[28px] !py-1" onclick="openUserQuota(\''+esc(qq)+'\',\''+esc(bid)+'\')">单独管理</button><button class="btn btn-ghost !min-h-[28px] !py-1" onclick="openQuotaReset(\''+esc(qq)+'\',\''+esc(bid)+'\')">重置次数</button></td></tr>';});
+  $('admin-panel').innerHTML=adminCard('🎟️ 登录者身份与各版本下载次数权限管理','默认每位读者对每本书各版本拥有 5 次下载配额，支持统一/单独修改，或为下载异常的用户单独退回次数',
+    '<div class="flex flex-wrap gap-2 mb-4"><button class="btn btn-primary" onclick="openUniformQuota()">⚙ 统一设置次数 / 权限</button><button class="btn btn-soft" onclick="openQuotaReset()">🔄 给用户单独重置下载次数</button></div><div class="overflow-x-auto"><table class="w-full text-xs"><thead><tr class="text-left text-muted border-b border-borderwarm"><th>用户 QQ</th><th>书籍</th><th>默认上限</th><th>权限</th><th>操作</th></tr></thead><tbody>'+(rows.join('')||'<tr><td colspan="5" class="py-6 text-center text-muted">暂无单独配额记录（全部使用默认 '+esc(ST.adminQuotas.default_quota)+' 次）</td></tr>')+'</tbody></table></div>');
+}
+/* QUOTA_RESET_UI_V1_20270101：按 QQ 精确退回已用次数，台账标记为「已撤销」保留审计留痕 */
+function openQuotaReset(qq,bid){
+  const qqs=Array.from(new Set(Object.keys(ST.adminQuotas.quotas||{}).map(k=>k.split('|')[0]).concat(Object.keys(ST.users||{}))));
+  const books=ST.adminBooks||[];
+  modal(mhead('🔄 给用户单独重置下载次数','把该用户的领取记录标为「已撤销」并立即退回次数，台账保留记录可追溯')+
+    '<div class="p-6 space-y-3">'+
+    '<div><label class="text-xs font-semibold text-ink">用户 QQ</label><input id="qr-qq" class="inp mt-1" list="qr-qqs" value="'+esc(qq||'')+'" placeholder="输入或选择 QQ 号"><datalist id="qr-qqs">'+qqs.map(x=>'<option value="'+esc(x)+'">').join('')+'</datalist></div>'+
+    '<div><label class="text-xs font-semibold text-ink">书籍范围</label><select id="qr-book" class="inp mt-1"><option value="">全部书籍</option>'+books.map(b=>'<option value="'+esc(b.id)+'" '+((bid&&bid===b.id)?'selected':'')+'>'+esc(b.title)+'</option>').join('')+'</select></div>'+
+    '<div><label class="text-xs font-semibold text-ink">版本范围</label><select id="qr-fmt" class="inp mt-1"><option value="">全部版本</option>'+EF.map(k=>'<option value="'+k+'">'+EDITIONS[k].name+'</option>').join('')+'</select></div>'+
+    '<div><label class="text-xs font-semibold text-ink">退回次数</label><input id="qr-count" type="number" min="0" max="999" class="inp mt-1" value="0" placeholder="0 = 退回范围内全部已用次数"><div class="text-[11px] text-muted mt-1">只退最近 N 条请填具体数字；填 0 表示清空该范围内已用次数</div></div>'+
+    '<div><label class="text-xs font-semibold text-ink">备注（选填）</label><input id="qr-reason" class="inp mt-1" placeholder="如：手机下载失败补回次数"></div>'+
+    '<div class="flex justify-end gap-2"><button class="btn btn-ghost" onclick="closeModal()">取消</button><button class="btn btn-primary" onclick="doQuotaReset()">确认退回次数</button></div></div>');
+}
+async function doQuotaReset(){
+  const qq=$('qr-qq').value.trim();
+  if(!qq){toast('请填写用户 QQ 号','error');return;}
+  try{
+    const d=await api('/api/admin/quotas/reset',{method:'POST',admin:1,json:{qq,bookId:$('qr-book').value,format:$('qr-fmt').value,count:+$('qr-count').value||0,reason:$('qr-reason').value.trim()}});
+    closeModal();
+    toast(d.reset>0?('已为 QQ '+qq+' 退回 '+d.reset+' 次下载次数'):'没有可退回的已用次数','info');
+    await loadAdmin();await loadPublic();
+  }catch(e){toast(e.message,'error');}
 }
 function openUniformQuota(){modal(mhead('⚙ 统一修改下载次数 / 权限','将应用到所有用户与所有书籍的各设备版本')+
   '<div class="p-6 space-y-3"><div><label class="text-xs font-semibold text-ink">每版本下载次数上限</label><input id="uq-max" type="number" min="1" max="999" class="inp mt-1" value="'+(ST.adminQuotas?.default_quota||5)+'"></div>'+
@@ -1290,6 +1331,7 @@ async function checkWhitelistApply(){
 
 <!-- # SYNC_HARDEN_V2_20261231 -->
 
+<!-- API_CHANNEL_V1_20270101 QUOTA_RESET_UI_V1_20270101 -->
 <!-- DL_NATIVE_V1_20270101 -->
 <!-- DL_TOKEN_FIX_V1_20270101 -->
 
