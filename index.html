@@ -833,19 +833,19 @@ async function submitOtpLogin(){
   }catch(e){toast(e.message,'error');}
 }
 function openWhitelistApplyModal(){
-  modal(mhead('📝 新成员白名单登记','提交资料后私信鱼师傅审核，通过后与食堂账号通用')+
+  modal(mhead('📝 新成员白名单登记','提交资料后由鱼师傅在打饭口后台审核，通过后与食堂账号通用')+
     '<div class="p-6 space-y-3">'+
     '<input id="wa-qq" class="inp font-mono" placeholder="本人 QQ 号（5~12 位数字）" inputmode="numeric">'+
     '<input id="wa-xhs" class="inp" placeholder="小红书号（个人主页上的号，非昵称）">'+
     '<input id="wa-city" class="inp" placeholder="常驻城市 / IP">'+
     '<input id="wa-nick" class="inp" placeholder="昵称（选填）">'+
     '<div id="wa-result" class="hidden text-xs text-ink p-3 rounded-xl bg-aquamist border border-borderwarm"></div>'+
-    '<div class="flex justify-end gap-2"><button class="btn btn-ghost" onclick="closeModal()">关闭</button><button class="btn btn-primary" onclick="submitWhitelistApply()">提交登记</button></div></div>');
+    '<div class="flex flex-wrap justify-end gap-2"><button class="btn btn-soft" onclick="checkWhitelistApply()">查登记状态</button><button class="btn btn-ghost" onclick="closeModal()">关闭</button><button class="btn btn-primary" onclick="submitWhitelistApply()">提交登记</button></div></div>');
 }
 async function submitWhitelistApply(){
   try{
     const d=await api('/api/whitelist/apply',{method:'POST',json:{qq:$('wa-qq').value.trim(),xhs:$('wa-xhs').value.trim(),city:$('wa-city').value.trim(),nick:$('wa-nick').value.trim()}});
-    const tip=$('wa-result');tip.classList.remove('hidden');tip.textContent=d.error||'登记已提交，请私信鱼师傅审核通过后即可进店';
+    const tip=$('wa-result');tip.classList.remove('hidden');tip.textContent=d.error||'登记已提交，请等待鱼师傅在后台审核通过后即可进店';
     if(!d.error)toast('登记已提交，等待鱼师傅审核','info');
   }catch(e){toast(e.message,'error');}
 }
@@ -867,7 +867,7 @@ async function dlCsv(e){e.preventDefault();if(!ST.adminToken){toast('请先解�
     const blob=await r.blob(),url=URL.createObjectURL(blob),a=document.createElement('a');
     a.href=url;a.download='鱼师傅打饭口台账.csv';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),3000);}
   catch(err){toast(err.message,'error');}return false;}
-const ADMIN_TABS=[['dashboard','📊 总览与设置'],['whitelist','👥 QQ 白名单'],['cakes','🍚 出餐进度板'],['categories','🏷️ 分类标签'],['banners','🖼️ 顶端图片'],['announcements','📢 顶部公告'],['books','📚 书目与五档版本'],['quotas','🎟️ 下载次数权限'],['records','🧾 下载与防伪台账'],['recommendations','💬 推荐留言'],['verifier','🔍 本地防伪验伪器']];
+const ADMIN_TABS=[['dashboard','📊 总览与设置'],['whitelist','👥 QQ 白名单'],['wl-audit','📝 白名单审核'],['cakes','🍚 出餐进度板'],['categories','🏷️ 分类标签'],['banners','🖼️ 顶端图片'],['announcements','📢 顶部公告'],['books','📚 书目与五档版本'],['quotas','🎟️ 下载次数权限'],['records','🧾 下载与防伪台账'],['recommendations','💬 推荐留言'],['verifier','🔍 本地防伪验伪器']];
 async function loadAdmin(){
   ADM_LOADING=true;try{
   const [dash,wl,cakes,cats,banners,ann,books,q,recs,rec]=await Promise.all([
@@ -881,13 +881,13 @@ async function loadAdmin(){
   renderAdmin();
   }finally{ADM_LOADING=false;ADM_AT=Date.now();}
 }
-function switchAdminTab(t){ST.adminTab=t;renderAdmin();}
+function switchAdminTab(t){ST.adminTab=t;renderAdmin();if(t==='wl-audit')loadWlAudit();}
 function renderAdmin(){
   const d=ST.adminDash||{};
   $('admin-stats').innerHTML=[['白名单授权 QQ',d.whitelist_count],['独立验证访客',d.unique_users],['累计登录核验',d.total_logins],['累计下载',d.total_downloads],['防伪副本签发',d.total_tasks],['推荐留言',d.total_recommendations]]
     .map(([k,v])=>'<div class="water-glass rounded-2xl border border-borderwarm p-3.5 shadow-aqua"><div class="text-[11px] text-muted">'+k+'</div><div class="font-mono font-bold text-xl text-ink mt-1">'+v+'</div></div>').join('');
-  $('admin-tabs').innerHTML=ADMIN_TABS.map(([k,n])=>'<button class="btn '+(ST.adminTab===k?'btn-primary':'btn-soft')+'" onclick="switchAdminTab(\''+k+'\')">'+n+'</button>').join('');
-  const P={dashboard:panelDashboard,whitelist:panelWhitelist,cakes:panelCakes,categories:panelCategories,banners:panelBanners,announcements:panelAnnouncements,books:panelBooks,quotas:panelQuotas,records:panelRecords,recommendations:panelRecommendations,verifier:panelVerifier};
+  $('admin-tabs').innerHTML=ADMIN_TABS.map(([k,n])=>{const badge=(k==='wl-audit'&&ST.wlAudit&&ST.wlAudit.stats&&ST.wlAudit.stats.pending)?' <span class="ml-1 px-1.5 py-0.5 rounded-full text-[10px] bg-amberbrand text-white">'+ST.wlAudit.stats.pending+'</span>':'';return '<button class="btn '+(ST.adminTab===k?'btn-primary':'btn-soft')+'" onclick="switchAdminTab(\''+k+'\')">'+n+badge+'</button>';}).join('');
+  const P={dashboard:panelDashboard,whitelist:panelWhitelist,['wl-audit']:panelWlAudit,cakes:panelCakes,categories:panelCategories,banners:panelBanners,announcements:panelAnnouncements,books:panelBooks,quotas:panelQuotas,records:panelRecords,recommendations:panelRecommendations,verifier:panelVerifier};
   (P[ST.adminTab]||panelDashboard)();
 }
 function adminCard(title,sub,body,extra=''){return '<div class="water-glass rounded-2xl border border-borderwarm p-5 shadow-aqua"><div class="flex flex-wrap items-center justify-between gap-2 pb-3 mb-4 border-b border-borderwarm"><div><h3 class="font-serif font-bold text-ink text-base">'+title+'</h3><p class="text-[11px] text-muted mt-0.5">'+sub+'</p></div>'+extra+'</div>'+body+'</div>';}
@@ -1116,6 +1116,91 @@ async function refreshAll(){try{await loadPublic();if(ST.adminToken)await loadAd
   },6000);
   startSyncLoop();
 })();
+
+
+/* ===== WL_AUDIT_UI_V1_20270101：白名单登记审核（与食堂同一数据源） ===== */
+async function loadWlAudit(){
+  try{ST.wlAudit=await api('/api/admin/wl-audit',{admin:1});renderAdmin();}
+  catch(e){toast(e.message,'error');}
+}
+function wlFmt(ts){if(!ts)return '—';try{return new Date(Number(ts)*1000).toLocaleString('zh-CN',{hour12:false});}catch(e){return '—';}}
+function wlTag(txt,cls){return '<span class="inline-block px-2 py-0.5 rounded-full text-[10px] font-bold '+(cls||'bg-aquamist text-ink')+'">'+esc(txt)+'</span>';}
+function panelWlAudit(){
+  const A=ST.wlAudit;
+  const body=!A
+    ? '<div class="text-center py-10 text-muted text-sm">正在读取审核数据… <button class="btn btn-soft ml-2" onclick="loadWlAudit()">↻ 刷新</button></div>'
+    : (function(){
+      const st=A.stats||{},apps=A.apps||[],members=A.members||[],group=A.group||[],log=A.log||[];
+      const pend=apps.filter(x=>x.status==='pending'),hist=apps.filter(x=>x.status!=='pending');
+      const ig=v=>v===true?wlTag('在群名单','bg-emerald-100 text-emerald-800'):(v===false?wlTag('不在群','bg-rose-100 text-rose-800'):wlTag('未导入群名单','bg-amber-100 text-amber-800'));
+      const stat=[['待审核',st.pending||0],['白名单成员',st.approved||0],['群名单人数',st.group||0],['已注册账号',st.accounts||0],['未通过/移出',(st.rejected||0)+(st.revoked||0)]]
+        .map(([k,v])=>'<div class="water-glass rounded-xl border border-borderwarm p-3"><div class="text-[11px] text-muted">'+k+'</div><div class="font-mono font-bold text-lg text-ink mt-0.5">'+v+'</div></div>').join('');
+      let h='<div class="grid grid-cols-2 sm:grid-cols-5 gap-2 mb-4">'+stat+'</div>';
+      h+='<div class="flex flex-wrap gap-2 mb-4"><button class="btn btn-soft" onclick="loadWlAudit()">↻ 刷新审核</button><button class="btn btn-primary" onclick="wlAuditOp({op:\'approve_in_group\'},\'已通过群名单内全部待审\')">✓ 一键通过群内待审</button><span class="text-[11px] text-muted self-center">登记与审核和食堂共用同一份名单，审核通过即刻两边通用</span></div>';
+      h+='<div class="grid grid-cols-1 xl:grid-cols-2 gap-4 items-start">';
+      // 左列：待审核 + 已处理
+      let left=adminCard('① 待审核登记申请','核对 QQ、小红书号与常驻城市后点通过 / 拒绝',
+        '<div class="overflow-x-auto">'+(pend.length
+          ?'<table class="w-full text-xs text-ink"><thead><tr class="text-muted border-b border-borderwarm"><th class="text-left py-2 pr-2">QQ</th><th class="text-left py-2 pr-2">昵称</th><th class="text-left py-2 pr-2">小红书号</th><th class="text-left py-2 pr-2">城市 / IP</th><th class="text-left py-2 pr-2">群名单</th><th class="text-left py-2 pr-2">提交时间</th><th class="text-left py-2">操作</th></tr></thead><tbody>'
+            +pend.map(a=>'<tr class="border-b border-borderwarm/60"><td class="font-mono py-2 pr-2">'+esc(a.qq)+'</td><td class="py-2 pr-2">'+esc(a.nick||'—')+'</td><td class="font-mono py-2 pr-2">'+esc(a.xhs||'—')+'</td><td class="py-2 pr-2">'+esc(a.city||'—')+'</td><td class="py-2 pr-2">'+ig(a.in_group)+'</td><td class="py-2 pr-2 whitespace-nowrap text-muted">'+wlFmt(a.ts)+'</td><td class="py-2 whitespace-nowrap"><button class="btn btn-primary text-[11px] px-2 py-1" onclick="wlAuditApprove(\''+esc(a.qq)+'\')">通过</button> <button class="btn btn-soft text-[11px] px-2 py-1" onclick="wlAuditReject(\''+esc(a.qq)+'\')">拒绝</button></td></tr>').join('')
+            +'</tbody></table>'
+          :'<div class="py-6 text-center text-xs text-muted">暂无待审核的登记申请</div>')+'</div>');
+      if(hist.length){
+        left+='<div class="mt-4">'+adminCard('② 已处理申请记录','可随时恢复已拒绝 / 已移出成员的通过状态',
+          '<div class="overflow-x-auto"><table class="w-full text-xs text-ink"><thead><tr class="text-muted border-b border-borderwarm"><th class="text-left py-2 pr-2">QQ</th><th class="text-left py-2 pr-2">资料</th><th class="text-left py-2 pr-2">状态</th><th class="text-left py-2 pr-2">处理时间</th><th class="text-left py-2">操作</th></tr></thead><tbody>'
+          +hist.slice(0,60).map(a=>'<tr class="border-b border-borderwarm/60"><td class="font-mono py-2 pr-2">'+esc(a.qq)+'</td><td class="py-2 pr-2">'+esc(a.nick||'—')+' · '+esc(a.xhs||'—')+' · '+esc(a.city||'—')+'</td><td class="py-2 pr-2">'+wlTag(({approved:'已通过',rejected:'未通过',revoked:'已移出'})[a.status]||a.status,a.status==='approved'?'bg-emerald-100 text-emerald-800':a.status==='rejected'?'bg-rose-100 text-rose-800':'bg-amber-100 text-amber-800')+(a.reason?'<div class="text-[10px] text-muted mt-0.5">'+esc(a.reason)+'</div>':'')+'</td><td class="py-2 pr-2 whitespace-nowrap text-muted">'+wlFmt(a.reviewed_at||a.ts)+'</td><td class="py-2"><button class="btn btn-soft text-[11px] px-2 py-1" onclick="wlAuditApprove(\''+esc(a.qq)+'\')">'+(a.status==='approved'?'恢复':'通过')+'</button></td></tr>').join('')
+          +'</tbody></table></div>')+'</div>';
+      }
+      // 右列：成员 + 手动加入 + 群名单 + 留痕
+      let right=adminCard('③ 白名单成员','移出后该 QQ 在打饭口的登录态同步失效',
+        '<div class="overflow-x-auto">'+(members.length
+          ?'<table class="w-full text-xs text-ink"><thead><tr class="text-muted border-b border-borderwarm"><th class="text-left py-2 pr-2">QQ</th><th class="text-left py-2 pr-2">备注 / 昵称</th><th class="text-left py-2 pr-2">群名单</th><th class="text-left py-2 pr-2">账号</th><th class="text-left py-2">操作</th></tr></thead><tbody>'
+            +members.map(m=>'<tr class="border-b border-borderwarm/60"><td class="font-mono py-2 pr-2">'+esc(m.qq)+'</td><td class="py-2 pr-2">'+esc(m.nick||'—')+(m.xhs?'<div class="text-[10px] text-muted">'+esc(m.xhs)+'</div>':'')+'</td><td class="py-2 pr-2">'+ig(m.in_group)+'</td><td class="py-2 pr-2">'+(m.has_account?wlTag('已注册','bg-emerald-100 text-emerald-800'):wlTag('未注册','bg-amber-100 text-amber-800'))+(m.banned?wlTag('已封禁','bg-rose-100 text-rose-800'):'')+'</td><td class="py-2"><button class="btn btn-soft text-[11px] px-2 py-1" onclick="wlAuditRevoke(\''+esc(m.qq)+'\')">移出</button></td></tr>').join('')
+            +'</tbody></table>'
+          :'<div class="py-6 text-center text-xs text-muted">白名单为空</div>')+'</div>');
+      right+='<div class="mt-4">'+adminCard('④ 手动加入白名单','无需登记申请，直接放行指定 QQ',
+        '<div class="flex flex-wrap gap-2"><input id="wl-add-qq" class="inp font-mono flex-1 min-w-[120px]" inputmode="numeric" maxlength="12" placeholder="QQ 号"><input id="wl-add-nick" class="inp flex-1 min-w-[120px]" maxlength="16" placeholder="备注 / 群昵称"><button class="btn btn-primary" onclick="wlAuditAdd()">加入白名单</button></div>')+'</div>';
+      right+='<div class="mt-4">'+adminCard('⑤ QQ 群成员名单（核对比对用）','只存在服务端、不公开；用于核对「在群」标记与一键通过',
+        '<textarea id="wl-group-text" rows="5" class="inp font-mono text-xs leading-relaxed" placeholder="每行一个 QQ，或直接粘贴群成员列表">'+esc((group||[]).join('\n'))+'</textarea>'+
+        '<div class="flex flex-wrap gap-2 mt-3"><button class="btn btn-primary" onclick="wlAuditGroupSave()">保存群名单</button><button class="btn btn-soft" onclick="wlAuditGroupClear()">清空群名单</button></div>'+
+        '<div class="text-[11px] text-muted mt-3">当前群名单 '+(st.group||0)+' 人 · 白名单 '+(st.approved||0)+' 人 · 待审核 '+(st.pending||0)+' 人 · 未通过 '+(st.rejected||0)+' 人 · 已移出 '+(st.revoked||0)+' 人</div>')+'</div>';
+      right+='<div class="mt-4">'+adminCard('⑥ 最近操作留痕','审核、加入、移出、群名单导入记录',
+        '<div class="text-xs text-muted space-y-1 max-h-48 overflow-auto">'+(log.length
+          ?log.slice(0,30).map(l=>'<div>· '+wlFmt(l.at)+' '+esc(({add:'加入',remove:'移出',apply:'登记',group_import:'群名单',approve:'审核通过',reject:'审核拒绝'})[l.op]||l.op)+(l.qq?' '+esc(l.qq):'')+(l.note?' · '+esc(l.note):'')+'</div>').join('')
+          :'暂无记录')+'</div>')+'</div>';
+      return h + left + right + '</div>';
+    })();
+  $('admin-panel').innerHTML=adminCard('📝 成员白名单审核 · 登记与审核一站完成','新成员在登录页提交登记资料，鱼师傅在此核对后点「通过」，审核结果与食堂账号实时通用','','').replace(/<\/div>$/,'')+body+'</div>';
+}
+async function wlAuditOp(body,okText){
+  try{
+    const d=await api('/api/admin/wl-audit',{method:'POST',admin:1,json:body});
+    if(d&&d.ok){toast((okText||'已保存')+(typeof d.approved==='number'?'（通过 '+d.approved+' 人）':''));await Promise.all([loadWlAudit(),loadAdmin()]);}
+    else toast((d&&d.error)||'操作失败','error');
+  }catch(e){toast(e.message,'error');}
+}
+function wlAuditApprove(qq){wlAuditOp({op:'approve',qq:qq},'已通过白名单，成员现在可以注册 / 登录');}
+function wlAuditReject(qq){const why=prompt('拒绝 '+qq+' 的原因（成员查询状态时会看到）：','资料未核实 / 不在群内');if(why===null)return;wlAuditOp({op:'reject',qq:qq,reason:why},'已拒绝登记');}
+function wlAuditRevoke(qq){if(!confirm('移出白名单？对方将立刻无法登录（含已登录会话）。'))return;wlAuditOp({op:'revoke',qq:qq},'已移出白名单');}
+function wlAuditAdd(){
+  const qq=($('wl-add-qq').value||'').replace(/\D/g,''),nick=($('wl-add-nick').value||'').trim();
+  if(!/^\d{5,12}$/.test(qq)){toast('请填写 5~12 位 QQ 号','error');return;}
+  wlAuditOp({op:'add',qq:qq,nick:nick},'已加入白名单');$('wl-add-qq').value='';$('wl-add-nick').value='';
+}
+function wlAuditGroupSave(){wlAuditOp({op:'group_import',text:$('wl-group-text').value||''},'群名单已保存');}
+function wlAuditGroupClear(){if(!confirm('确定清空群成员名单？'))return;wlAuditOp({op:'group_clear'},'群名单已清空');}
+async function checkWhitelistApply(){
+  const qq=($('wa-qq').value||'').replace(/\D/g,''),tip=$('wa-result');
+  if(!/^\d{5,12}$/.test(qq)){tip.classList.remove('hidden');tip.textContent='请先填写本人 QQ 号';return;}
+  try{
+    const d=await api('/whitelist/status?qq='+encodeURIComponent(qq));
+    const map={approved:'✅ 已通过白名单审核，可以直接登录',pending:'⏳ 待审核，请等待鱼师傅在后台通过',rejected:'❌ 未通过：'+(d.reason||'资料未核实'),revoked:'已移出白名单',none:'尚未登记，请先提交登记资料'};
+    tip.classList.remove('hidden');tip.textContent=map[d.status]||'状态未知';
+  }catch(e){tip.classList.remove('hidden');tip.textContent='查询失败：'+e.message;}
+}
+
+/* ===== WL_AUDIT_UI_V1_20270101 ===== */
+/* WL_AUDIT_PANEL_FIX_V1_20270101 */
 </script>
 </body>
 <!-- INS_THEME_V1_20261230 -->
