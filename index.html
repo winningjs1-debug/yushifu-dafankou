@@ -415,10 +415,11 @@ function toast(msg,type='ok'){
   setTimeout(()=>el.remove(),3800);
 }
 const SC=new URLSearchParams(location.search).get('sharecode')||'XIRRIALLWI';
-/* API_CHANNEL_V1_20270101：静态前端 + 双接口通道容灾
-   默认走托管后端 /_f 直连（已验证 CORS 与 X-Ysf-Token 透传）；
-   若独立 Cloudflare API 域解封且托管波动，403/网关封禁时自动切换并记住通道。 */
+/* API_CHANNEL_V1_20270101 / API_CHANNEL_NEW_V1_20270102：静态前端 + 多接口通道容灾
+   默认走最新托管后端直连（已验证 CORS 与 X-Ysf-Token 透传）；
+   旧托管域失效(451)或独立 Cloudflare API 域封禁(403)时自动切换并记住通道。 */
 const API_CHANNELS=[
+  'https://3000-ahi43q4pvm5ec3dvpql2xrkcsxwblaogmqmis44k.ap-guangzhou.agentos-run.net/api',
   'https://yushifu-dafankou.app.workbuddy.host/_f',
   'https://api.fishsso.dpdns.org/api'
 ];
@@ -490,6 +491,8 @@ async function api(path,opt={}){
   }
   let d={};try{d=await r.json()}catch(e){}
   if(!r.ok){
+    /* API_CHANNEL_NEW_V1_20270102：旧托管域 451 失效或 Cloudflare 403 封禁时自动切换可用通道 */
+    if((r.status===403||r.status===451)&&Date.now()-API_LAST_SWITCH>3000){apiFailover();}
     if(r.status===401&&opt.admin){ST.adminToken='';sessionStorage.removeItem('ysf_admin');try{document.cookie='ysf_token=; Path=/; Max-Age=0';}catch(e){}}
     /* HARDEN_DL_V1_20270101：普通登录态失效时同步清理，避免刷新后仍带坏令牌反复 401 */
     if(r.status===401&&!opt.admin&&!opt.keepAuth){
@@ -1332,6 +1335,7 @@ async function checkWhitelistApply(){
 <!-- # SYNC_HARDEN_V2_20261231 -->
 
 <!-- API_CHANNEL_V1_20270101 QUOTA_RESET_UI_V1_20270101 -->
+<!-- API_CHANNEL_NEW_V1_20270102 -->
 <!-- DL_NATIVE_V1_20270101 -->
 <!-- DL_TOKEN_FIX_V1_20270101 -->
 
